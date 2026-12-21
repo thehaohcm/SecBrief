@@ -2,7 +2,7 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    ai_base_url: str = "https://aiproviders.s3corp.com.vn/v1"
+    ai_base_url: str = "http://152.53.208.182:20128/v1"
     ai_api_key: str = ""
     ai_model_id: str = ""
     database_url: str = "sqlite:///./data/vulnloop.db"
