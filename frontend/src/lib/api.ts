@@ -1,0 +1,58 @@
+export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+export type Server = { id: number; name: string; os: string; environment: "prod" | "staging" | "dev"; tags: string[]; notes: string };
+export type Fact = { id: number; key: string; value: string; raw_output: string | null; collected_at: string };
+export type Cve = {
+  id: string; description: string; severity: string; cvss_score: number | null; vendor: string; product: string;
+  published_at: string | null; known_exploited: boolean; required_action: string; source: string;
+};
+export type Command = { purpose: string; command: string; safety_level: string };
+export type Step = {
+  id: number; step_no: number; ai_status: "need_more_info" | "ready_for_report"; reasoning: string;
+  command: Command | null; command_blocked: boolean; user_text: string | null; user_image_path: string | null;
+  extracted_facts: { key: string; value: string }[];
+};
+export type Report = {
+  verdict: string; per_cve: { cve_id: string; verdict: string; note: string }[]; risk_summary: string;
+  verification_steps: string[]; remediation_steps: string[]; rollback_steps: string[];
+};
+export type Summary = {
+  id: number; server_id: number; server_name: string; cve_ids: string[]; status: "running" | "reported";
+  turn_count: number; max_turns: number; verdict: string | null; created_at: string;
+};
+export type Assessment = Summary & { final_report: Report | null; steps: Step[] };
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let r: Response;
+  try {
+    r = await fetch(`${API}/api${path}`, {
+      ...init,
+      headers: init.body && !(init.body instanceof FormData) ? { "Content-Type": "application/json", ...init.headers } : init.headers,
+    });
+  } catch {
+    throw new Error(`Cannot reach backend at ${API}`);
+  }
+  if (!r.ok) {
+    const d = await r.json().catch(() => null);
+    const msg = typeof d?.detail === "string" ? d.detail : d?.detail ? JSON.stringify(d.detail) : r.statusText;
+    throw new Error(msg);
+  }
+  return r.status === 204 ? (undefined as T) : r.json();
+}
+
+export const json = (method: string, body?: unknown): RequestInit => ({ method, body: body === undefined ? undefined : JSON.stringify(body) });
+export const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+export const imgUrl = (name: string) => `${API}/api/uploads/${name}`;
+
+export const SEV: Record<string, string> = {
+  CRITICAL: "bg-red-500/15 text-red-300 border-red-500/40",
+  HIGH: "bg-orange-500/15 text-orange-300 border-orange-500/40",
+  MEDIUM: "bg-yellow-500/15 text-yellow-300 border-yellow-500/40",
+  LOW: "bg-sky-500/15 text-sky-300 border-sky-500/40",
+  UNKNOWN: "bg-zinc-500/15 text-zinc-400 border-zinc-600",
+};
+export const VERDICT: Record<string, string> = {
+  Vulnerable: "bg-red-500/15 text-red-300 border-red-500/40",
+  "Not Vulnerable": "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
+  Inconclusive: "bg-yellow-500/15 text-yellow-300 border-yellow-500/40",
+};

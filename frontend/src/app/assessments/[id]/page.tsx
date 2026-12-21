@@ -1,0 +1,149 @@
+"use client";
+import { use, useCallback, useEffect, useRef, useState } from "react";
+import { FileText, Flame, ImagePlus, Loader2, Send, X } from "lucide-react";
+import { api, errMsg, imgUrl, SEV, VERDICT, type Assessment, type Cve, type Fact } from "@/lib/api";
+import { BlockedNotice, CommandBox, ReportView } from "./parts";
+
+export default function Workspace({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const [a, setA] = useState<Assessment | null>(null);
+  const [cves, setCves] = useState<Cve[]>([]);
+  const [facts, setFacts] = useState<Fact[]>([]);
+  const [text, setText] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const bottom = useRef<HTMLDivElement>(null);
+
+  const refresh = useCallback(async (next?: Assessment) => {
+    const cur = next ?? (await api<Assessment>(`/assessments/${id}`));
+    setA(cur);
+    setFacts(await api<Fact[]>(`/servers/${cur.server_id}/facts`));
+    return cur;
+  }, [id]);
+
+  useEffect(() => {
+    refresh()
+      .then((cur) => Promise.all(cur.cve_ids.map((c) => api<Cve>(`/cves/${c}`))))
+      .then(setCves)
+      .catch((e) => setErr(errMsg(e)));
+  }, [refresh]);
+
+  useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [a?.steps.length]);
+
+  async function run(path: string, init: RequestInit) {
+    setBusy(true); setErr("");
+    try {
+      await refresh(await api<Assessment>(`/assessments/${id}${path}`, init));
+      setText(""); setFile(null);
+    } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); }
+  }
+
+  function submit() {
+    const fd = new FormData();
+    if (text.trim()) fd.append("text", text);
+    if (file) fd.append("image", file);
+    run("/steps", { method: "POST", body: fd });
+  }
+
+  if (!a) return <p className={err ? "text-red-400" : "text-zinc-500"}>{err || "Loading..."}</p>;
+
+  const last = a.steps[a.steps.length - 1];
+  const running = a.status === "running";
+  const canSend = !busy && (!!text.trim() || !!file || last?.command_blocked);
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
+      <aside className="space-y-4 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto">
+        <div className="card space-y-3 p-3">
+          <h2 className="text-sm font-semibold">Assessment #{a.id} <span className="font-normal text-zinc-500">on</span> {a.server_name}</h2>
+          {cves.map((c) => (
+            <div key={c.id} className="space-y-1 border-t border-zinc-800 pt-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-sm text-emerald-300">{c.id}</span>
+                <span className={`rounded border px-1.5 ${SEV[c.severity] ?? SEV.UNKNOWN}`}>{c.severity}{c.cvss_score != null && ` ${c.cvss_score}`}</span>
+                {c.known_exploited && <span title="Known exploited"><Flame size={12} className="text-orange-400" /></span>}
+              </div>
+              <div className="text-zinc-500">{c.vendor} {c.product}</div>
+              <p className="text-zinc-400">{c.description}</p>
+            </div>
+          ))}
+        </div>
+        <div className="card p-3">
+          <h3 className="mb-2 text-sm font-semibold">Server facts ({facts.length})</h3>
+          <div className="space-y-1 text-xs">
+            {facts.map((f) => (
+              <div key={f.id} className="flex gap-2"><span className="w-2/5 break-all font-mono text-emerald-300">{f.key}</span><span className="flex-1 break-all">{f.value}</span></div>
+            ))}
+            {facts.length === 0 && <p className="text-zinc-500">None yet.</p>}
+          </div>
+        </div>
+      </aside>
+
+      <section className="space-y-4">
+        <div className="flex items-center gap-3 text-sm text-zinc-400">
+          <span>Round {a.turn_count}/{a.max_turns}</span>
+          {a.verdict && <span className={`rounded border px-2 py-0.5 ${VERDICT[a.verdict]}`}>{a.verdict}</span>}
+        </div>
+
+        {a.steps.map((s, i) => (
+          <div key={s.id} className="card space-y-2 p-3">
+            <div className="flex items-center gap-2 text-xs text-zinc-500">
+              <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono">Step {s.step_no}</span>
+              {s.ai_status === "ready_for_report" ? "AI finished" : "AI needs more info"}
+            </div>
+            <p className="text-sm">{s.reasoning}</p>
+            {s.command && (
+              <>
+                <p className="text-xs text-zinc-400">{s.command.purpose}</p>
+                <CommandBox command={s.command.command} />
+              </>
+            )}
+            {s.command_blocked && <BlockedNotice />}
+            {s.extracted_facts.length > 0 && (
+              <p className="text-xs text-zinc-500">Saved facts: {s.extracted_facts.map((f) => f.key).join(", ")}</p>
+            )}
+            {(s.user_text || s.user_image_path) && (
+              <div className="space-y-2 border-t border-zinc-800 pt-2">
+                <div className="text-xs text-zinc-500">Your output</div>
+                {s.user_text && <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded bg-black/40 p-2 font-mono text-xs">{s.user_text}</pre>}
+                {s.user_image_path && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <a href={imgUrl(s.user_image_path)} target="_blank" rel="noreferrer"><img src={imgUrl(s.user_image_path)} alt="screenshot" className="max-h-48 rounded border border-zinc-700" /></a>
+                )}
+              </div>
+            )}
+
+            {running && i === a.steps.length - 1 && (
+              <div className="space-y-2 border-t border-zinc-800 pt-3">
+                <textarea className="inp font-mono text-xs" rows={5} value={text} onChange={(e) => setText(e.target.value)}
+                  placeholder="Paste command output here (mask hostnames, IPs, secrets first)" disabled={busy} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="btn-ghost cursor-pointer">
+                    <ImagePlus size={14} /> Screenshot
+                    <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" disabled={busy}
+                      onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+                  </label>
+                  {file && <span className="flex items-center gap-1 text-xs text-zinc-400">{file.name}<button onClick={() => setFile(null)}><X size={12} /></button></span>}
+                  <div className="flex-1" />
+                  <button className="btn-ghost" disabled={busy} onClick={() => confirm("Ask the AI for a final report now with the evidence so far?") && run("/force-report", { method: "POST" })}>
+                    <FileText size={14} /> Force Report
+                  </button>
+                  <button className="btn" disabled={!canSend} onClick={submit}>
+                    {busy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} {last?.command_blocked && !text.trim() && !file ? "Continue" : "Submit"}
+                  </button>
+                </div>
+                {a.turn_count >= a.max_turns && <p className="text-xs text-yellow-400">Round limit reached: the next submit produces the final report.</p>}
+              </div>
+            )}
+          </div>
+        ))}
+
+        {busy && <p className="flex items-center gap-2 text-sm text-zinc-400"><Loader2 size={14} className="animate-spin" /> AI is thinking...</p>}
+        {err && <p className="whitespace-pre-wrap text-sm text-red-400">{err}</p>}
+        {a.final_report && <ReportView r={a.final_report} />}
+        <div ref={bottom} />
+      </section>
+    </div>
+  );
+}
