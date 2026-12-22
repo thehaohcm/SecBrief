@@ -108,6 +108,35 @@ class CveList(BaseModel):
     total: int
 
 
+class LookupItem(BaseModel):
+    id: str
+    description: str
+    severity: str
+    cvss_score: float | None
+    vendor: str
+    product: str
+    published_at: datetime | None
+    known_exploited: bool  # CISA KEV (local table or NVD's own KEV flag)
+    source: str = "nvd"
+    match: str | None = None  # why this CVE applies to the searched version
+    in_db: bool = False  # already in the local cves table
+
+
+class LookupResult(BaseModel):
+    query: str
+    kind: str  # cve | product_version | keyword
+    items: list[LookupItem]
+    total_found: int  # candidates NVD reported before the local version filter
+    truncated: bool  # NVD had more candidates than we fetched
+    unanalyzed: int  # candidates NVD has not analysed yet (no version data), so they could not be checked
+    note: str | None = None
+    cached: bool = False
+
+
+class LookupSave(BaseModel):
+    cve_ids: list[str] = Field(min_length=1, max_length=10)
+
+
 # ---------- trivy findings ----------
 class FindingOut(ORM):
     id: int

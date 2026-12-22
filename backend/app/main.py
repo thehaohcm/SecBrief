@@ -20,6 +20,7 @@ app.add_middleware(
     allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Retry-After"],  # lets the browser read NVD rate-limit hints from /cves/lookup
 )
 
 api = APIRouter(prefix="/api")

@@ -13,6 +13,14 @@ export type Cve = {
   id: string; description: string; severity: string; cvss_score: number | null; vendor: string; product: string;
   published_at: string | null; known_exploited: boolean; required_action: string; source: string;
 };
+export type LookupItem = Cve & { match: string | null; in_db: boolean };
+export type LookupResult = {
+  query: string; kind: "cve" | "product_version" | "keyword"; items: LookupItem[]; total_found: number;
+  truncated: boolean; unanalyzed: number; note: string | null; cached: boolean;
+};
+export class ApiError extends Error {
+  constructor(message: string, public status: number, public retryAfter: number | null) { super(message); }
+}
 export type Finding = {
   id: number; cve_id: string; pkg_name: string; installed_version: string; fixed_version: string;
   severity: string; target: string; target_kind: string; scanned_at: string;
@@ -48,7 +56,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!r.ok) {
     const d = await r.json().catch(() => null);
     const msg = typeof d?.detail === "string" ? d.detail : d?.detail ? JSON.stringify(d.detail) : r.statusText;
-    throw new Error(msg);
+    throw new ApiError(msg, r.status, Number(r.headers.get("Retry-After")) || null);
   }
   return r.status === 204 ? (undefined as T) : r.json();
 }

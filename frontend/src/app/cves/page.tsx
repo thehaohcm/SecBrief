@@ -1,8 +1,9 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Flame, Loader2, Play, RefreshCw, Search } from "lucide-react";
-import { api, errMsg, json, SEV, type Assessment, type Cve, type Server } from "@/lib/api";
+import { Flame, Globe, Loader2, Play, RefreshCw, Search } from "lucide-react";
+import { ApiError, api, errMsg, json, SEV, type Assessment, type Cve, type LookupItem, type LookupResult, type Server } from "@/lib/api";
+import { NvdResults, type NvdState } from "./nvd-results";
 import ScanTab from "./scan-tab";
 
 const PAGE = 50;
@@ -22,6 +23,7 @@ export default function CvesPage() {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<"" | "sync" | "start">("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [nvd, setNvd] = useState<NvdState>({ loading: false, error: null, retryIn: null, result: null });
 
   useEffect(() => { const t = setTimeout(() => { setQDeb(q); setOffset(0); }, 300); return () => clearTimeout(t); }, [q]);
 
@@ -44,9 +46,31 @@ export default function CvesPage() {
     } catch (e) { setMsg({ ok: false, text: errMsg(e) }); } finally { setBusy(""); }
   }
 
+  // NVD lookup is read-only on the server. Hits are kept in the browser too, so we know which selected IDs still need saving.
+  const nvdIds = useRef<Map<string, LookupItem>>(new Map());
+  const qTrim = q.trim();
+  const looksNvd = /^CVE-\d{4}-\d{4,}$/i.test(qTrim) || /^\S.*\s+v?\d[\w.+~-]*$/.test(qTrim);
+
+  async function searchNvd() {
+    if (!qTrim || nvd.loading) return;
+    setNvd({ loading: true, error: null, retryIn: null, result: null });
+    try {
+      const res = await api<LookupResult>(`/cves/lookup?${new URLSearchParams({ q: qTrim, limit: "50" })}`);
+      res.items.forEach((i) => nvdIds.current.set(i.id, i));
+      setNvd({ loading: false, error: null, retryIn: null, result: res });
+    } catch (e) {
+      const ae = e instanceof ApiError ? e : null;
+      const text = ae?.status === 429 ? errMsg(e) : ae?.status === 504 ? `${errMsg(e)} NVD can be slow; try again.` : errMsg(e);
+      setNvd({ loading: false, error: text, retryIn: ae?.status === 429 ? ae.retryAfter : null, result: null });
+    }
+  }
+
   async function start() {
     setBusy("start"); setMsg(null);
     try {
+      // Save selected CVEs that came from NVD and are not in the local table yet (the server only accepts IDs from a recent lookup).
+      const toSave = [...sel].filter((id) => { const i = nvdIds.current.get(id); return i && !i.in_db; });
+      if (toSave.length) await api("/cves/lookup/save", json("POST", { cve_ids: toSave }));
       const a = await api<Assessment>("/assessments", json("POST", { server_id: Number(serverId), cve_ids: [...sel] }));
       router.push(`/assessments/${a.id}`);
     } catch (e) { setMsg({ ok: false, text: errMsg(e) }); setBusy(""); }
@@ -87,8 +111,15 @@ export default function CvesPage() {
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-60 flex-1">
           <Search size={14} className="absolute left-2.5 top-2.5 text-zinc-500" />
-          <input className="inp pl-8" placeholder="CVE ID, vendor, product, keyword" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="inp pl-8" placeholder="CVE ID, vendor, product, keyword, or 'app version' (nginx 1.25.5)" value={q} onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && looksNvd) searchNvd(); }} />
         </div>
+        {(looksNvd || (qTrim && data.items.length < 5)) && (
+          <button className="btn-ghost border-sky-500/40 text-sky-300" disabled={!qTrim || nvd.loading} onClick={searchNvd}
+            title="Search the NVD API for this CVE ID or application + version (not limited to CISA KEV)">
+            {nvd.loading ? <Loader2 size={14} className="animate-spin" /> : <Globe size={14} />} Search NVD
+          </button>
+        )}
         <select className="inp w-36" value={severity} onChange={(e) => { setSeverity(e.target.value); setOffset(0); }}>
           <option value="">All severities</option>
           {SEVS.map((s) => <option key={s}>{s}</option>)}
@@ -101,6 +132,8 @@ export default function CvesPage() {
         </button>
       </div>
 
+
+      <NvdResults state={nvd} sel={sel} toggle={toggle} />
 
       <div className="card overflow-hidden">
         <table className="w-full text-left text-sm">

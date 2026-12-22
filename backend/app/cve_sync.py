@@ -1,3 +1,4 @@
+import re
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -64,11 +65,21 @@ def sync_kev(db: Session) -> int:
     return len(entries)
 
 
+def _nvd_dt(s: str | None) -> datetime | None:
+    try:
+        return datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
 def _parse_nvd(payload: dict) -> dict | None:
     vulns = payload.get("vulnerabilities") or []
-    if not vulns:
-        return None
-    cve = vulns[0]["cve"]
+    return parse_nvd_cve(vulns[0]["cve"]) if vulns else None
+
+
+def parse_nvd_cve(cve: dict) -> dict:
+    """One NVD 2.0 `cve` object -> description/score/severity/affected (+ vendor, product, published).
+    Shared by the background enrichment and the App + Version lookup."""
     desc = next((d["value"] for d in cve.get("descriptions", []) if d.get("lang") == "en"), "")
     score = sev = None
     for k in ("cvssMetricV40", "cvssMetricV31", "cvssMetricV30", "cvssMetricV2"):
@@ -90,7 +101,32 @@ def _parse_nvd(payload: dict) -> dict | None:
                 rng = ", ".join(f"{k}={m[k]}" for k in (
                     "versionStartIncluding", "versionStartExcluding", "versionEndIncluding", "versionEndExcluding") if m.get(k))
                 affected.append(m.get("criteria", "") + (f" [{rng}]" if rng else ""))
-    return {"description": desc, "score": score, "severity": sev if sev in _SEVERITIES else "UNKNOWN", "affected": affected[:30]}
+    affected.sort(key=lambda a: "[" not in a)  # ranges first: a CVE can list hundreds of single versions that would crowd them out
+    vendor = product = ""
+    first = next((a for a in affected if a.startswith("cpe:2.3:")), "")
+    parts = re.split(r"(?<!\\):", first)
+    if len(parts) > 4:
+        vendor, product = parts[3], parts[4]
+    return {
+        "description": desc, "score": score, "severity": sev if sev in _SEVERITIES else "UNKNOWN", "affected": affected[:30],
+        "vendor": vendor, "product": product, "published": _nvd_dt(cve.get("published")),
+    }
+
+
+_gate = threading.Lock()
+_last_call = 0.0
+
+
+def nvd_wait() -> None:
+    """Call right before EVERY NVD request (enrichment and lookup share it). Enforces NVD's public limit:
+    5 requests / 30 s without a key (one per 6.5 s), 50 / 30 s with one (one per 0.7 s)."""
+    global _last_call
+    with _gate:  # held while sleeping on purpose: callers queue up instead of bursting
+        gap = 0.7 if settings.nvd_api_key else 6.5
+        wait = _last_call + gap - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        _last_call = time.monotonic()
 
 
 def enrich_nvd(limit: int | None = None) -> None:
@@ -101,7 +137,6 @@ def enrich_nvd(limit: int | None = None) -> None:
     try:
         key = settings.nvd_api_key
         limit = limit or (50 if key else 10)
-        delay = 0.7 if key else 6.5
         recheck = datetime.now(timezone.utc) - timedelta(days=1)
         with SessionLocal() as db, httpx.Client(timeout=30, headers={"apiKey": key} if key else {}) as http:
             rows = db.scalars(
@@ -110,6 +145,7 @@ def enrich_nvd(limit: int | None = None) -> None:
             # NVD often has no CVSS yet for brand-new CVEs: don't let them starve older ones every sync.
             todo = [c for c in rows if not _checked_recently(c, recheck)][:limit]
             for c in todo:
+                nvd_wait()
                 try:
                     r = http.get(NVD_URL, params={"cveId": c.id})
                 except httpx.HTTPError:
@@ -127,7 +163,6 @@ def enrich_nvd(limit: int | None = None) -> None:
                         c.severity = info["severity"]
                     c.raw = raw
                     db.commit()
-                time.sleep(delay)
     finally:
         _enrich_lock.release()
 
