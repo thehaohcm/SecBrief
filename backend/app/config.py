@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     nvd_api_key: str = ""
     max_turns: int = 5
+    app_secret_key: str = ""  # any string; Fernet key is derived from it (SHA-256)
+    enable_local_docker_exec: bool = False  # also requires the docker.sock mount in docker-compose.yml
 
 
 settings = Settings()

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Check, Copy, ShieldAlert } from "lucide-react";
+import { Check, Copy, Loader2, Play, ShieldAlert } from "lucide-react";
 import { VERDICT, type Report } from "@/lib/api";
 
 async function copyText(text: string) {
@@ -29,11 +29,21 @@ export function CopyButton({ text }: { text: string }) {
   );
 }
 
-export function CommandBox({ command }: { command: string }) {
+export function CommandBox({ command, onRun, running, runLabel }: {
+  command: string; onRun?: () => void; running?: boolean; runLabel?: string;
+}) {
   return (
     <div className="flex items-start gap-2 rounded-md border border-zinc-700 bg-black/50 p-2">
       <pre className="flex-1 overflow-x-auto whitespace-pre-wrap break-all font-mono text-xs text-emerald-300">{command}</pre>
       <CopyButton text={command} />
+      {onRun && (
+        <button
+          className="btn shrink-0 bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
+          disabled={running} onClick={onRun} title={runLabel}
+        >
+          {running ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} {running ? "Running" : "Run"}
+        </button>
+      )}
     </div>
   );
 }

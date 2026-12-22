@@ -4,6 +4,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Env = Literal["prod", "staging", "dev"]
+ConnType = Literal["manual", "local_docker", "ssh"]
 Verdict = Literal["Vulnerable", "Not Vulnerable", "Inconclusive"]
 
 
@@ -18,9 +19,29 @@ class ServerIn(BaseModel):
     environment: Env = "dev"
     tags: list[str] = []
     notes: str = ""
+    connection_type: ConnType = "manual"
+    container_name: str | None = Field(None, max_length=200, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+    ssh_host: str | None = Field(None, max_length=255, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
+    ssh_port: int = Field(22, ge=1, le=65535)
+    ssh_user: str | None = Field(None, max_length=100, pattern=r"^[A-Za-z0-9_][A-Za-z0-9_.@-]*$")
+    ssh_auth_type: Literal["password", "private_key"] | None = None
+    ssh_secret: str | None = Field(None, max_length=20000, repr=False)  # write-only; empty = keep the stored one
+
+    @field_validator("container_name", "ssh_host", "ssh_user", "ssh_secret", mode="before")
+    @classmethod
+    def _blank_to_none(cls, v: Any) -> Any:
+        return None if isinstance(v, str) and not v.strip() else v
+
+    @model_validator(mode="after")
+    def _conn_fields(self):
+        if self.connection_type == "local_docker" and not self.container_name:
+            raise ValueError("container_name is required for local_docker")
+        if self.connection_type == "ssh" and not (self.ssh_host and self.ssh_user and self.ssh_auth_type):
+            raise ValueError("ssh_host, ssh_user and ssh_auth_type are required for ssh")
+        return self
 
 
-class ServerOut(ORM):
+class ServerOut(ORM):  # never exposes ssh_secret / ssh_secret_encrypted
     id: int
     name: str
     os: str
@@ -29,6 +50,28 @@ class ServerOut(ORM):
     notes: str
     created_at: datetime
     updated_at: datetime
+    connection_type: str
+    container_name: str | None
+    ssh_host: str | None
+    ssh_port: int
+    ssh_user: str | None
+    ssh_auth_type: str | None
+    has_secret: bool
+    ssh_host_key_fingerprint: str | None
+
+
+class ConnTest(BaseModel):
+    ok: bool
+    message: str
+    fingerprint: str | None = None
+
+
+class ExecResult(BaseModel):
+    exit_code: int | None
+    stdout: str
+    stderr: str
+    truncated: bool
+    output: str  # ready-made text for the "paste output" box
 
 
 class FactIn(BaseModel):
@@ -162,6 +205,7 @@ class AssessmentSummary(ORM):
     id: int
     server_id: int
     server_name: str
+    connection_type: str
     cve_ids: list[str]
     status: str
     turn_count: int

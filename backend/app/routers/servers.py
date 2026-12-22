@@ -1,13 +1,14 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from .. import crypto, executor
 from ..db import get_db
 from ..models import Finding, Server, ServerFact
-from ..schemas import FactIn, FactOut, FindingOut, ServerIn, ServerOut
+from ..schemas import ConnTest, FactIn, FactOut, FindingOut, ServerIn, ServerOut
 
 router = APIRouter(prefix="/servers", tags=["servers"])
 
@@ -32,9 +33,39 @@ def list_servers(db: Session = Depends(get_db)):
     return db.scalars(select(Server).order_by(Server.name)).all()
 
 
+def _csrf_guard(x_vulnloop: str | None = Header(None)) -> None:
+    """Custom header forces a CORS preflight, so a hostile web page cannot fire these requests at localhost."""
+    if x_vulnloop != "1":
+        raise HTTPException(403, "Missing X-VulnLoop header")
+
+
+def _apply_conn(s: Server, body: ServerIn) -> None:
+    """Copy connection settings; secret is write-only (blank = keep) and wiped when the auth method changes."""
+    data = body.model_dump(exclude={"ssh_secret"})
+    prev = (s.connection_type, s.ssh_auth_type, s.ssh_host, s.ssh_port)
+    for k, v in data.items():
+        setattr(s, k, v)
+    if s.connection_type != "ssh":
+        s.ssh_host = s.ssh_user = s.ssh_auth_type = s.ssh_secret_encrypted = s.ssh_host_key = None
+        s.ssh_port = 22
+    if s.connection_type != "local_docker":
+        s.container_name = None
+    if s.connection_type == "ssh":
+        if body.ssh_secret:
+            try:
+                s.ssh_secret_encrypted = crypto.encrypt(body.ssh_secret)
+            except crypto.CryptoError as e:
+                raise HTTPException(400, str(e))
+        elif prev[:2] != (s.connection_type, s.ssh_auth_type):
+            s.ssh_secret_encrypted = None  # method changed and no new secret: do not reuse the old one
+        if prev[2:] != (s.ssh_host, s.ssh_port):
+            s.ssh_host_key = None  # different endpoint: the old pin no longer applies
+
+
 @router.post("", response_model=ServerOut, status_code=201)
 def create_server(body: ServerIn, db: Session = Depends(get_db)):
-    s = Server(**body.model_dump())
+    s = Server(name=body.name)
+    _apply_conn(s, body)
     db.add(s)
     _commit(db)
     return s
@@ -48,9 +79,28 @@ def get_server(server_id: int, db: Session = Depends(get_db)):
 @router.put("/{server_id}", response_model=ServerOut)
 def update_server(server_id: int, body: ServerIn, db: Session = Depends(get_db)):
     s = _get(db, server_id)
-    for k, v in body.model_dump().items():
-        setattr(s, k, v)
+    _apply_conn(s, body)
     _commit(db)
+    return s
+
+
+@router.post("/{server_id}/test-connection", response_model=ConnTest, dependencies=[Depends(_csrf_guard)])
+def test_connection(server_id: int, db: Session = Depends(get_db)):
+    s = _get(db, server_id)
+    res = executor.test_connection(s)  # blocking I/O: sync def runs in FastAPI's threadpool
+    new_key = res.pop("new_host_key", None)
+    if new_key and res["ok"]:  # TOFU: pin on first successful test
+        s.ssh_host_key = new_key
+        db.commit()
+    res["fingerprint"] = s.ssh_host_key_fingerprint
+    return res
+
+
+@router.delete("/{server_id}/ssh-host-key", response_model=ServerOut, dependencies=[Depends(_csrf_guard)])
+def reset_host_key(server_id: int, db: Session = Depends(get_db)):
+    s = _get(db, server_id)
+    s.ssh_host_key = None
+    db.commit()
     return s
 
 

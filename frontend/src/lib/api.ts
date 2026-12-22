@@ -1,6 +1,13 @@
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-export type Server = { id: number; name: string; os: string; environment: "prod" | "staging" | "dev"; tags: string[]; notes: string };
+export type ConnType = "manual" | "local_docker" | "ssh";
+export type Server = {
+  id: number; name: string; os: string; environment: "prod" | "staging" | "dev"; tags: string[]; notes: string;
+  connection_type: ConnType; container_name: string | null; ssh_host: string | null; ssh_port: number; ssh_user: string | null;
+  ssh_auth_type: "password" | "private_key" | null; has_secret: boolean; ssh_host_key_fingerprint: string | null;
+};
+export type ConnTest = { ok: boolean; message: string; fingerprint: string | null };
+export type ExecResult = { exit_code: number | null; stdout: string; stderr: string; truncated: boolean; output: string };
 export type Fact = { id: number; key: string; value: string; raw_output: string | null; collected_at: string };
 export type Cve = {
   id: string; description: string; severity: string; cvss_score: number | null; vendor: string; product: string;
@@ -22,7 +29,7 @@ export type Report = {
   verification_steps: string[]; remediation_steps: string[]; rollback_steps: string[];
 };
 export type Summary = {
-  id: number; server_id: number; server_name: string; cve_ids: string[]; status: "running" | "reported";
+  id: number; server_id: number; server_name: string; connection_type: ConnType; cve_ids: string[]; status: "running" | "reported";
   turn_count: number; max_turns: number; verdict: string | null; created_at: string;
 };
 export type Assessment = Summary & { final_report: Report | null; steps: Step[] };
@@ -46,6 +53,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const json = (method: string, body?: unknown): RequestInit => ({ method, body: body === undefined ? undefined : JSON.stringify(body) });
+// Backend requires this custom header on endpoints that touch a target: it forces a CORS preflight (anti-CSRF).
+export const guard = (method: string): RequestInit => ({ method, headers: { "X-VulnLoop": "1" } });
 export const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export const imgUrl = (name: string) => `${API}/api/uploads/${name}`;
 

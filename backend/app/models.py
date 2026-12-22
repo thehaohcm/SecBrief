@@ -37,7 +37,34 @@ class Server(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now, onupdate=now)
 
+    # v3 remote execution. Any new column here must also be listed in db.ensure_columns().
+    connection_type: Mapped[str] = mapped_column(String(16), default="manual", server_default="manual")
+    container_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    ssh_host: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    ssh_port: Mapped[int] = mapped_column(Integer, default=22, server_default="22")
+    ssh_user: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    ssh_auth_type: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    ssh_secret_encrypted: Mapped[str | None] = mapped_column(Text, nullable=True)  # Fernet token, never serialized
+    ssh_host_key: Mapped[str | None] = mapped_column(Text, nullable=True)  # TOFU pin: "<type> <base64>"
+
     facts: Mapped[list["ServerFact"]] = relationship(cascade="all, delete-orphan")
+
+    @property
+    def has_secret(self) -> bool:
+        return bool(self.ssh_secret_encrypted)
+
+    @property
+    def ssh_host_key_fingerprint(self) -> str | None:
+        if not self.ssh_host_key:
+            return None
+        import base64
+        import hashlib
+
+        try:
+            blob = base64.b64decode(self.ssh_host_key.split(" ", 1)[1])
+        except (IndexError, ValueError):
+            return None
+        return "SHA256:" + base64.b64encode(hashlib.sha256(blob).digest()).decode().rstrip("=")
 
 
 class ServerFact(Base):
@@ -112,6 +139,10 @@ class Assessment(Base):
     @property
     def server_name(self) -> str:
         return self.server.name
+
+    @property
+    def connection_type(self) -> str:
+        return self.server.connection_type
 
     @property
     def max_turns(self) -> int:

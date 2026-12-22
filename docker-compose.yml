@@ -10,8 +10,12 @@ services:
       - ./data:/data
       # Named volume, not a bind mount: Trivy's bbolt DB locks/slows badly on Windows bind mounts.
       - trivy_cache:/root/.cache/trivy
+      # OPT-IN: uncomment to let VulnLoop `docker exec` into local containers (also set ENABLE_LOCAL_DOCKER_EXEC=true).
+      # WARNING: docker.sock access is root-equivalent on the host. Keep ports bound to 127.0.0.1.
+      # - /var/run/docker.sock:/var/run/docker.sock
     ports:
-      - "8000:8000"
+      # Localhost only: there is no auth and this app can run commands on servers.
+      - "127.0.0.1:8000:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
       interval: 10s
@@ -27,7 +31,7 @@ services:
         # Next.js inlines NEXT_PUBLIC_* at build time; the browser (not this container) calls the backend.
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       backend:
         condition: service_healthy

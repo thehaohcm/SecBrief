@@ -6,11 +6,12 @@ from fastapi.staticfiles import StaticFiles
 
 from . import models  # noqa: F401  (register tables)
 from .config import settings
-from .db import Base, engine
-from . import scanner
+from .db import Base, engine, ensure_columns
+from . import executor, scanner
 from .routers import assessments, cves, scan, servers
 
-Base.metadata.create_all(engine)  # ponytail: no migrations; add Alembic when the schema first changes
+ensure_columns()  # add new columns to pre-existing tables first, then create any missing tables
+Base.metadata.create_all(engine)
 os.makedirs(settings.upload_dir, exist_ok=True)
 
 app = FastAPI(title="VulnLoop")
@@ -30,6 +31,8 @@ def health():
         "ok": True,
         "ai_configured": bool(settings.ai_api_key and settings.ai_model_id),
         "trivy_version": scanner.trivy_version(),
+        "docker_exec_enabled": executor.docker_exec_ready(),
+        "crypto_configured": bool(settings.app_secret_key),
     }
 
 

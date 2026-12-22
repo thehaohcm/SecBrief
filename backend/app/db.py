@@ -27,6 +27,36 @@ def _enable_fk(conn, _):
 
 SessionLocal = sessionmaker(engine)
 
+# Columns added after v1/v2 (create_all never alters existing tables). Keep in sync with models.py.
+_ADDED_COLUMNS = {
+    "servers": [
+        ("connection_type", "TEXT NOT NULL DEFAULT 'manual'"),
+        ("container_name", "TEXT"),
+        ("ssh_host", "TEXT"),
+        ("ssh_port", "INTEGER NOT NULL DEFAULT 22"),
+        ("ssh_user", "TEXT"),
+        ("ssh_auth_type", "TEXT"),
+        ("ssh_secret_encrypted", "TEXT"),
+        ("ssh_host_key", "TEXT"),
+    ],
+}
+
+
+def ensure_columns() -> None:
+    """Idempotent, additive-only SQLite migration. Existing rows keep their data and get the defaults.
+    ponytail: cannot rename/drop columns; switch to Alembic when that is needed."""
+    from sqlalchemy import inspect, text
+
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table, cols in _ADDED_COLUMNS.items():
+            if not insp.has_table(table):
+                continue  # fresh DB: create_all builds the full table
+            have = {c["name"] for c in insp.get_columns(table)}
+            for name, ddl in cols:
+                if name not in have:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+
 
 def get_db():
     with SessionLocal() as db:

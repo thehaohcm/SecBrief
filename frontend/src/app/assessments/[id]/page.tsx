@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { FileText, Flame, ImagePlus, Loader2, Send, X } from "lucide-react";
-import { api, errMsg, imgUrl, SEV, VERDICT, type Assessment, type Cve, type Fact, type Finding } from "@/lib/api";
+import { api, errMsg, guard, imgUrl, SEV, VERDICT, type Assessment, type Cve, type ExecResult, type Fact, type Finding } from "@/lib/api";
 import { BlockedNotice, CommandBox, ReportView } from "./parts";
 
 export default function Workspace({ params }: { params: Promise<{ id: string }> }) {
@@ -13,6 +13,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [executing, setExecuting] = useState(false);
   const [err, setErr] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
 
@@ -39,6 +40,16 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
       await refresh(await api<Assessment>(`/assessments/${id}${path}`, init));
       setText(""); setFile(null);
     } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); }
+  }
+
+  // Explicit click only. The backend runs the command stored for this step (guardrail re-checked); we never auto-submit.
+  async function runCommand(stepId: number) {
+    if (text.trim() && !confirm("The output box already has text. Replace it with the command output?")) return;
+    setExecuting(true); setErr("");
+    try {
+      const r = await api<ExecResult>(`/assessments/${id}/steps/${stepId}/run`, guard("POST"));
+      setText(r.output);  // human reviews/edits (mask secrets), then presses Submit
+    } catch (e) { setErr(errMsg(e)); } finally { setExecuting(false); }
   }
 
   function submit() {
@@ -108,7 +119,12 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
             {s.command && (
               <>
                 <p className="text-xs text-zinc-400">{s.command.purpose}</p>
-                <CommandBox command={s.command.command} />
+                <CommandBox
+                  command={s.command.command}
+                  onRun={running && i === a.steps.length - 1 && a.connection_type !== "manual" ? () => runCommand(s.id) : undefined}
+                  running={executing}
+                  runLabel={`Run inside ${a.connection_type === "ssh" ? "the SSH server" : "the container"} (read-only, 30s, 32KB)`}
+                />
               </>
             )}
             {s.command_blocked && <BlockedNotice />}

@@ -5,11 +5,12 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import ai, investigation
+from .. import ai, executor, investigation
 from ..config import settings
 from ..db import get_db
 from ..models import Assessment, Cve, Server
-from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary
+from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary, ExecResult
+from .servers import _csrf_guard
 
 router = APIRouter(prefix="/assessments", tags=["assessments"])
 
@@ -110,6 +111,24 @@ async def submit_step(
     db.commit()
     _turn(db, a)
     return a
+
+
+@router.post("/{aid}/steps/{step_id}/run", response_model=ExecResult, dependencies=[Depends(_csrf_guard)])
+def run_step_command(aid: int, step_id: int, db: Session = Depends(get_db)):
+    """Run the command the AI proposed for this step. No request body: the command always comes from the DB."""
+    a = _get(db, aid)
+    if a.status != "running":
+        raise HTTPException(409, "Assessment already has a final report")
+    step = a.steps[-1]
+    if step.id != step_id:
+        raise HTTPException(409, "Only the latest step's command can be run")
+    if not step.command:
+        raise HTTPException(400, "This step has no command to run")
+    try:
+        res = executor.run_readonly_command(a.server, step.command["command"], step_id=step.id)
+    except executor.ExecError as e:
+        raise HTTPException(e.status, e.message)
+    return {**res, "output": executor.format_output(res)}
 
 
 @router.post("/{aid}/force-report", response_model=AssessmentOut)
