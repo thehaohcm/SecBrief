@@ -1,9 +1,10 @@
 ﻿"use client";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { FileText, Flame, ImagePlus, Loader2, Send, X } from "lucide-react";
-import { api, errMsg, guard, imgUrl, SEV, VERDICT, type Assessment, type Cve, type ExecResult, type Fact, type Finding } from "@/lib/api";
+import { api, errMsg, guard, imgUrl, SEV, VERDICT, type Assessment, type Cve, type ExecResult, type Fact, type Finding, type LabRepro } from "@/lib/api";
 import { ExportMenu } from "./export-menu";
 import { LabModal } from "./lab-modal";
+import { LabReproModal } from "./lab-repro-modal";
 import { BlockedNotice, CommandBox, ReportView } from "./parts";
 
 export default function Workspace({ params }: { params: Promise<{ id: string }> }) {
@@ -20,6 +21,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
   const [labIdx, setLabIdx] = useState<number | null>(null);  // report item awaiting typed confirmation
   const [labBusy, setLabBusy] = useState(false);
   const [labResult, setLabResult] = useState<{ idx: number; text: string } | null>(null);
+  const [repro, setRepro] = useState<{ cve: string; data: LabRepro | null; busy: boolean; error: string | null } | null>(null);
   const [err, setErr] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
 
@@ -58,6 +60,17 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
       const r = await api<ExecResult>(`/assessments/${id}/steps/${stepId}/run`, guard("POST"));
       setText(r.output);  // human reviews/edits (mask secrets), then presses Submit
     } catch (e) { setErr(errMsg(e)); } finally { setExecuting(false); }
+  }
+
+  // Lab Repro Script: the backend asks the AI for TEXT (compose + bash). Nothing is executed anywhere.
+  async function genRepro(cve: string, refresh = false) {
+    setRepro({ cve, data: null, busy: true, error: null });
+    try {
+      const data = await api<LabRepro>(`/assessments/${id}/lab-repro`, {
+        method: "POST", headers: { "X-VulnLoop": "1", "Content-Type": "application/json" }, body: JSON.stringify({ cve_id: cve || null, refresh }),
+      });
+      setRepro({ cve: data.cve_id, data, busy: false, error: null });
+    } catch (e) { setRepro({ cve, data: null, busy: false, error: errMsg(e) }); }
   }
 
   // Option 2. The server re-checks flag, env == lab, exact name and guardrail; the command is read from the saved report.
@@ -192,7 +205,11 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
         {busy && <p className="flex items-center gap-2 text-sm text-zinc-400"><Loader2 size={14} className="animate-spin" /> AI is thinking...</p>}
         {err && <p className="whitespace-pre-wrap text-sm text-red-400">{err}</p>}
         {a.final_report && (
-          <ReportView r={a.final_report} lab={{ canLab: labEnabled && a.server_environment === "lab" && a.connection_type !== "manual", onRun: setLabIdx, result: labResult }} />
+          <ReportView r={a.final_report} refs={a.references} onRepro={() => genRepro("")} lab={{ canLab: labEnabled && a.server_environment === "lab" && a.connection_type !== "manual", onRun: setLabIdx, result: labResult }} />
+        )}
+        {repro && (
+          <LabReproModal cves={a.cve_ids} cveId={repro.cve || a.cve_ids[0]} onCve={(c) => genRepro(c)} data={repro.data} busy={repro.busy} error={repro.error}
+            onRefresh={() => genRepro(repro.cve, true)} onClose={() => setRepro(null)} />
         )}
         {labIdx != null && a.final_report?.active_verification?.[labIdx] && (
           <LabModal serverName={a.server_name} command={a.final_report.active_verification[labIdx].command} busy={labBusy} onConfirm={runLab} onCancel={() => setLabIdx(null)} />

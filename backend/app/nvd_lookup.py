@@ -250,7 +250,7 @@ def save(db: Session, ids: list[str]) -> list[str]:
         if new:
             row.vendor, row.product, row.published_at = info["vendor"], info["product"], info["published"]
         raw = dict(row.raw or {})
-        raw["nvd"] = {"affected": info["affected"]}
+        raw["nvd"] = {"affected": info["affected"], "references": info["references"]}
         raw["nvd_checked_at"] = datetime.now(timezone.utc).isoformat()
         row.raw = raw
     db.commit()

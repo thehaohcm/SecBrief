@@ -41,7 +41,15 @@ export type Summary = {
   id: number; server_id: number; server_name: string; connection_type: ConnType; server_environment: Server["environment"]; cve_ids: string[]; status: "running" | "reported";
   turn_count: number; max_turns: number; verdict: string | null; created_at: string;
 };
-export type Assessment = Summary & { final_report: Report | null; steps: Step[] };
+export type RefLink = { url: string; label: string; tags: string[]; kind: "standard" | "nvd"; exploit: boolean };
+export type CveRefs = { cve_id: string; links: RefLink[] };
+export type LabRepro = {
+  cve_id: string; docker_compose_yaml: string; repro_steps_bash: string; safety_notes: string[]; references: RefLink[]; cached: boolean;
+};
+export type Assessment = Summary & { final_report: Report | null; steps: Step[]; references: CveRefs[] };
+
+/** Defence in depth: the backend already filters, but a link is only ever rendered if it is plain http(s). */
+export const isHttpUrl = (u: string) => { try { return ["http:", "https:"].includes(new URL(u).protocol); } catch { return false; } };
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   let r: Response;

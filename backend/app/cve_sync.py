@@ -7,6 +7,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import refs
 from .config import settings
 from .db import SessionLocal
 from .models import Cve
@@ -110,6 +111,7 @@ def parse_nvd_cve(cve: dict) -> dict:
     return {
         "description": desc, "score": score, "severity": sev if sev in _SEVERITIES else "UNKNOWN", "affected": affected[:30],
         "vendor": vendor, "product": product, "published": _nvd_dt(cve.get("published")),
+        "references": refs.extract(cve),  # http(s) only, max 8; reference links, never fetched
     }
 
 
@@ -157,7 +159,7 @@ def enrich_nvd(limit: int | None = None) -> None:
                     raw["nvd_checked_at"] = datetime.now(timezone.utc).isoformat()
                     info = _parse_nvd(r.json())
                     if info:
-                        raw["nvd"] = {"affected": info["affected"]}
+                        raw["nvd"] = {"affected": info["affected"], "references": info["references"]}
                         c.description = info["description"] or c.description
                         c.cvss_score = info["score"]
                         c.severity = info["severity"]

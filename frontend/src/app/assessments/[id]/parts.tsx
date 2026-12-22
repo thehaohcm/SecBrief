@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
-import { Check, Copy, Loader2, Play, ShieldAlert } from "lucide-react";
-import { VERDICT, type ActiveVerification, type Report } from "@/lib/api";
+import { Check, Copy, FlaskConical, Loader2, Play, ShieldAlert } from "lucide-react";
+import { VERDICT, type ActiveVerification, type CveRefs, type Report } from "@/lib/api";
+import { ReferencesSection } from "./references";
 
 async function copyText(text: string) {
   try {
@@ -98,7 +99,7 @@ function ActiveVerificationSection({ items, canLab, onLabRun, labResult }: {
   );
 }
 
-export function ReportView({ r, lab }: { r: Report; lab?: { canLab: boolean; onRun: (i: number) => void; result: { idx: number; text: string } | null } }) {
+export function ReportView({ r, refs = [], onRepro, lab }: { r: Report; refs?: CveRefs[]; onRepro?: () => void; lab?: { canLab: boolean; onRun: (i: number) => void; result: { idx: number; text: string } | null } }) {
   return (
     <div className="card space-y-4 border-emerald-500/30 p-4">
       <div className="flex items-center gap-3">
@@ -122,6 +123,13 @@ export function ReportView({ r, lab }: { r: Report; lab?: { canLab: boolean; onR
       <List title="Rollback" items={r.rollback_steps} />
       {r.verdict !== "Not Vulnerable" && (
         <ActiveVerificationSection items={r.active_verification ?? []} canLab={!!lab?.canLab} onLabRun={lab?.onRun ?? (() => {})} labResult={lab?.result ?? null} />
+      )}
+      <ReferencesSection refs={refs} />
+      {onRepro && r.verdict !== "Not Vulnerable" && (
+        <div className="no-print flex flex-wrap items-center gap-2 rounded-md border border-orange-500/30 bg-orange-500/5 p-2.5">
+          <button className="btn-ghost border-orange-500/40 text-orange-300" onClick={onRepro}><FlaskConical size={14} /> Generate Lab Repro Script</button>
+          <span className="text-xs text-zinc-400">Text only (docker-compose + bash) for you to review and run yourself in an isolated lab. Never executed by VulnLoop.</span>
+        </div>
       )}
       <p className="text-xs text-zinc-500">AI-generated. Verify against the vendor advisory and test on staging before changing production.</p>
     </div>

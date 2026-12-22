@@ -50,6 +50,25 @@ def _complete(messages: list[dict]) -> str:
     return content
 
 
+def call_json(messages: list[dict], build) -> tuple[object, str]:
+    """Generic structured call: `build(parsed_json)` validates/converts and raises ValueError to reject the reply.
+    One corrective retry feeds the rejection reason back to the model. Used by the lab-repro generator."""
+    msgs = list(messages)
+    for attempt in (1, 2):
+        raw = _complete(msgs)
+        try:
+            return build(_extract_json(raw)), raw
+        except (ValueError, ValidationError) as e:
+            err = str(e)[:600]
+            if attempt == 2:
+                raise AIError(f"AI output rejected: {err}") from e
+            msgs += [
+                {"role": "assistant", "content": raw},
+                {"role": "user", "content": f"Your reply was rejected: {err}\nReply with ONLY the corrected JSON object."},
+            ]
+    raise AssertionError("unreachable")
+
+
 def call(messages: list[dict]) -> tuple[AIResponse, str]:
     """Return (validated response, raw text). One automatic retry on malformed/invalid JSON."""
     msgs = list(messages)

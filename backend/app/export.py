@@ -9,12 +9,14 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import refs
 from .config import settings
 from .models import Assessment, Cve, Finding, ServerFact
 
 MAX_OUTPUT = 4000  # chars of user-pasted output kept per step
 MAX_DESC = 1500
 LAB_WARNING = "MANUAL / LAB ONLY: suggestions for a human to run in an isolated lab. Do NOT run on production. VulnLoop did not execute these."
+REF_WARNING = "Reference only: VulnLoop did not download or run anything from these links. Unverified external PoC - inspect the source code manually before running anything in an isolated lab."
 SHARE_WARNING = "Contains output you pasted from your servers and AI-generated text. Review and redact before sharing."
 
 
@@ -80,6 +82,11 @@ def build(db: Session, a: Assessment) -> dict:
                           for v in (r.get("active_verification") or []) if isinstance(v, dict)],
             },
         }
+    references = [  # re-validated http(s)-only links; reference only, never fetched
+        {"cve_id": r["cve_id"], "links": [{"url": x["url"], "label": x["label"], "tags": x["tags"], "kind": x["kind"], "exploit": x["exploit"]}
+                                          for x in r["links"]]}
+        for r in refs.for_assessment(db, a)
+    ]
     steps = []
     for st in a.steps:
         out, cut = _trunc(st.user_text)
@@ -98,7 +105,8 @@ def build(db: Session, a: Assessment) -> dict:
             "note": None if a.final_report else "Assessment still running: no final report yet.",
             "warning": SHARE_WARNING,
         },
-        "server": server, "cves": cves, "findings": findings, "final_report": report, "server_facts": facts, "steps": steps,
+        "server": server, "cves": cves, "findings": findings, "final_report": report, "references": references,
+        "references_note": REF_WARNING, "server_facts": facts, "steps": steps,
     }
 
 
@@ -183,6 +191,17 @@ def to_markdown(d: dict) -> str:
             if v.get("note"):
                 o += ["", f"   _{_txt(v['note'])}_"]
             o.append("")
+
+    o += ["", "## References & PoC Links (reference only)", "", f"> {d['references_note']}", ""]
+    for r in d["references"]:
+        o.append(f"### {_txt(r['cve_id'])}")
+        for x in r["links"]:
+            tags = f" [{', '.join(_txt(t) for t in x['tags'])}]" if x["tags"] else ""
+            flag = " - **EXPLOIT / PoC: unverified, inspect manually, lab only**" if x["exploit"] else ""
+            o.append(f"- {_txt(x['label'] or x['url'])}{tags}{flag}")
+            o += ["", _fence(x["url"], "text"), ""]  # plain code block, not a clickable link: a report must not become a one-click launcher
+    if not d["references"]:
+        o.append("_none_")
 
     o += ["", "## Server facts", ""]
     o.append(_table(["Key", "Value", "Collected"], [[f["key"], f["value"], f["collected_at"]] for f in d["server_facts"]])

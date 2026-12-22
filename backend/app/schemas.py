@@ -280,6 +280,36 @@ class AssessmentSummary(ORM):
     finished_at: datetime | None
 
 
+class RefLink(BaseModel):
+    url: str
+    label: str = ""
+    tags: list[str] = []
+    kind: str = "nvd"  # standard (NVD/MITRE, always present) | nvd (from the CVE's NVD references)
+    exploit: bool = False  # Exploit tag or exploit/PoC host: show the "unverified external PoC" warning
+
+
+class CveRefs(BaseModel):
+    cve_id: str
+    links: list[RefLink]
+
+
+class LabReproIn(BaseModel):
+    cve_id: str | None = Field(None, max_length=40)  # default: the first CVE that is not "Not Vulnerable"
+    refresh: bool = False  # bypass the 1 h in-memory cache and ask the model again
+
+
+class LabReproResponse(BaseModel):
+    """TEXT ONLY. VulnLoop never runs, pulls or mounts anything from this: the user reviews it and runs it in an isolated lab."""
+
+    cve_id: str
+    docker_compose_yaml: str  # rebuilt by the backend from a validated structure (never the model's raw text)
+    repro_steps_bash: str  # assembled by the backend; model-suggested steps pass a strict allowlist
+    safety_notes: list[str]
+    references: list[dict]  # NVD, MITRE and NVD-listed reference links (http/https only), each {url, label, tags, kind, exploit}
+    cached: bool = False
+
+
 class AssessmentOut(AssessmentSummary):
     final_report: FinalReport | None
     steps: list[StepOut]
+    references: list[CveRefs] = []  # reference-only links per CVE; filled by the router, never fetched or executed

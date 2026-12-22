@@ -8,11 +8,11 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, Upl
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import ai, executor, export, investigation
+from .. import ai, executor, export, investigation, labgen, refs
 from ..config import settings
 from ..db import get_db
 from ..models import Assessment, Cve, Server
-from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary, ExecResult, LabRunIn
+from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary, ExecResult, LabReproIn, LabReproResponse, LabRunIn
 from .servers import _csrf_guard
 
 log = logging.getLogger("uvicorn.error")  # shows up in `docker compose logs backend`
@@ -29,6 +29,13 @@ def _get(db: Session, aid: int) -> Assessment:
     if not a:
         raise HTTPException(404, "Assessment not found")
     return a
+
+
+def _out(db: Session, a: Assessment) -> AssessmentOut:
+    """Assessment + reference-only links per CVE. Every endpoint that returns an assessment goes through this."""
+    out = AssessmentOut.model_validate(a)
+    out.references = refs.for_assessment(db, a)
+    return out
 
 
 def _turn(db: Session, a: Assessment, force: bool = False) -> None:
@@ -75,7 +82,7 @@ def create(body: AssessmentCreate, db: Session = Depends(get_db)):
         db.delete(db.get(Assessment, a.id))
         db.commit()
         raise HTTPException(502, str(e))
-    return a
+    return _out(db, a)
 
 
 @router.get("", response_model=list[AssessmentSummary])
@@ -85,7 +92,21 @@ def list_all(db: Session = Depends(get_db)):
 
 @router.get("/{aid}", response_model=AssessmentOut)
 def get_one(aid: int, db: Session = Depends(get_db)):
-    return _get(db, aid)
+    return _out(db, _get(db, aid))
+
+
+@router.post("/{aid}/lab-repro", response_model=LabReproResponse, dependencies=[Depends(_csrf_guard)])
+def lab_repro(aid: int, body: LabReproIn | None = None, db: Session = Depends(get_db)):
+    """Generate lab docker-compose + bash TEXT for one CVE of this assessment. It is never executed by this app:
+    labgen does not use the executor or docker. POST + X-VulnLoop because it costs an LLM call."""
+    a = _get(db, aid)
+    body = body or LabReproIn()
+    try:
+        return labgen.generate(db, a, body.cve_id, body.refresh)
+    except ValueError as e:
+        raise HTTPException(409 if "final report" in str(e) else 404, str(e))
+    except ai.AIError as e:
+        raise HTTPException(502, str(e))
 
 
 @router.get("/{aid}/export")
@@ -131,7 +152,7 @@ async def submit_step(
         last.user_image_path = await _save_image(image)
     db.commit()
     _turn(db, a)
-    return a
+    return _out(db, a)
 
 
 @router.post("/{aid}/steps/{step_id}/run", response_model=ExecResult, dependencies=[Depends(_csrf_guard)])
@@ -191,4 +212,4 @@ def force_report(aid: int, db: Session = Depends(get_db)):
     if a.status != "running":
         raise HTTPException(409, "Assessment already has a final report")
     _turn(db, a, force=True)
-    return a
+    return _out(db, a)
