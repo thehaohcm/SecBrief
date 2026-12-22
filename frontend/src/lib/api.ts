@@ -57,6 +57,8 @@ export const json = (method: string, body?: unknown): RequestInit => ({ method, 
 // Backend requires this custom header on endpoints that touch a target: it forces a CORS preflight (anti-CSRF).
 export const guard = (method: string): RequestInit => ({ method, headers: { "X-VulnLoop": "1" } });
 export const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+// Plain link target: the server sends Content-Disposition: attachment, so the browser downloads it (no fetch/blob, no CORS exposure needed).
+export const exportUrl = (id: number | string, fmt: "md" | "json") => `${API}/api/assessments/${id}/export?format=${fmt}`;
 export const imgUrl = (name: string) => `${API}/api/uploads/${name}`;
 
 export const SEV: Record<string, string> = {

@@ -21,7 +21,7 @@ export function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
-      className="btn-ghost shrink-0 px-2 py-1 text-xs"
+      className="no-print btn-ghost shrink-0 px-2 py-1 text-xs"
       onClick={async () => { await copyText(text); setDone(true); setTimeout(() => setDone(false), 1500); }}
     >
       {done ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />} {done ? "Copied" : "Copy"}
@@ -38,7 +38,7 @@ export function CommandBox({ command, onRun, running, runLabel, runText = "Run" 
       <CopyButton text={command} />
       {onRun && (
         <button
-          className="btn shrink-0 bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
+          className="no-print btn shrink-0 bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
           disabled={running} onClick={onRun} title={runLabel}
         >
           {running ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} {running ? "Running" : runText}

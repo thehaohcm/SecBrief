@@ -10,3 +10,20 @@ body { @apply bg-zinc-950 text-zinc-200 antialiased; color-scheme: dark; }
 .btn { @apply inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50; }
 .btn-ghost { @apply inline-flex items-center gap-1.5 rounded-md border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800 disabled:opacity-50; }
 .card { @apply rounded-lg border border-zinc-800 bg-zinc-900/60; }
+
+/* Print / Save as PDF: light, single column, no controls. Elements marked .no-print (navbar, Copy/Run/Export, inputs, modal) are hidden. */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; color-scheme: light; }
+  * { color: #111 !important; background: transparent !important; border-color: #bbb !important; box-shadow: none !important; text-shadow: none !important; }
+  .no-print, textarea, input, select, video, dialog { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  main .grid { display: block !important; }
+  aside, [class*="sticky"] { position: static !important; }
+  [class*="max-h-"], pre { max-height: none !important; overflow: visible !important; }
+  pre, code { white-space: pre-wrap !important; word-break: break-word !important; }
+  .card, .rounded-md, .rounded { break-inside: avoid; page-break-inside: avoid; }
+  .card { margin-bottom: 10px; border: 1px solid #bbb !important; }
+  a { text-decoration: none; }
+  img { max-height: 240px !important; }
+}

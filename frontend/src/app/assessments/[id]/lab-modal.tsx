@@ -17,7 +17,7 @@ export function LabModal({ serverName, command, busy, onConfirm, onCancel }: {
   const ok = typed === serverName;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="lab-title">
+    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="lab-title">
       <div className="card w-full max-w-lg space-y-3 border-red-500/50 p-4">
         <h3 id="lab-title" className="flex items-center gap-2 font-semibold text-red-300"><ShieldAlert size={18} /> Run active verification (Lab Active)</h3>
         <p className="text-sm text-zinc-300">

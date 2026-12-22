@@ -1,12 +1,14 @@
+import json
 import logging
 import os
 import uuid
+from typing import Literal
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import ai, executor, investigation
+from .. import ai, executor, export, investigation
 from ..config import settings
 from ..db import get_db
 from ..models import Assessment, Cve, Server
@@ -84,6 +86,22 @@ def list_all(db: Session = Depends(get_db)):
 @router.get("/{aid}", response_model=AssessmentOut)
 def get_one(aid: int, db: Session = Depends(get_db)):
     return _get(db, aid)
+
+
+@router.get("/{aid}/export")
+def export_report(aid: int, format: Literal["md", "json"] = "md", db: Session = Depends(get_db)):
+    """Download the assessment as Markdown or JSON. DB read only: no AI call, no command execution."""
+    a = _get(db, aid)
+    data = export.build(db, a)
+    if format == "json":
+        body, ctype, ext = json.dumps(data, ensure_ascii=False, indent=2), "application/json", "json"
+    else:
+        body, ctype, ext = export.to_markdown(data), "text/markdown; charset=utf-8", "md"
+    return Response(body, media_type=ctype, headers={
+        "Content-Disposition": f'attachment; filename="{export.filename(a, ext)}"',  # ASCII [A-Za-z0-9_.-] only
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store",
+    })
 
 
 @router.delete("/{aid}", status_code=204)

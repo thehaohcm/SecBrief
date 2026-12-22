@@ -2,6 +2,7 @@
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { FileText, Flame, ImagePlus, Loader2, Send, X } from "lucide-react";
 import { api, errMsg, guard, imgUrl, SEV, VERDICT, type Assessment, type Cve, type ExecResult, type Fact, type Finding } from "@/lib/api";
+import { ExportMenu } from "./export-menu";
 import { LabModal } from "./lab-modal";
 import { BlockedNotice, CommandBox, ReportView } from "./parts";
 
@@ -126,6 +127,8 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
         <div className="flex items-center gap-3 text-sm text-zinc-400">
           <span>Round {a.turn_count}/{a.max_turns}</span>
           {a.verdict && <span className={`rounded border px-2 py-0.5 ${VERDICT[a.verdict]}`}>{a.verdict}</span>}
+          <div className="flex-1" />
+          <ExportMenu id={a.id} />
         </div>
 
         {a.steps.map((s, i) => (
@@ -162,7 +165,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
             )}
 
             {running && i === a.steps.length - 1 && (
-              <div className="space-y-2 border-t border-zinc-800 pt-3">
+              <div className="no-print space-y-2 border-t border-zinc-800 pt-3">
                 <textarea className="inp font-mono text-xs" rows={5} value={text} onChange={(e) => setText(e.target.value)}
                   placeholder="Paste command output here (mask hostnames, IPs, secrets first)" disabled={busy} />
                 <div className="flex flex-wrap items-center gap-2">
