@@ -2,7 +2,7 @@ export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export type ConnType = "manual" | "local_docker" | "ssh";
 export type Server = {
-  id: number; name: string; os: string; environment: "prod" | "staging" | "dev"; tags: string[]; notes: string;
+  id: number; name: string; os: string; environment: "prod" | "staging" | "dev" | "lab"; tags: string[]; notes: string;
   connection_type: ConnType; container_name: string | null; ssh_host: string | null; ssh_port: number; ssh_user: string | null;
   ssh_auth_type: "password" | "private_key" | null; has_secret: boolean; ssh_host_key_fingerprint: string | null;
 };
@@ -24,12 +24,13 @@ export type Step = {
   command: Command | null; command_blocked: boolean; user_text: string | null; user_image_path: string | null;
   extracted_facts: { key: string; value: string }[];
 };
+export type ActiveVerification = { cve_id: string; tool: string; purpose: string; command: string; note: string; lab_runnable: boolean };
 export type Report = {
   verdict: string; per_cve: { cve_id: string; verdict: string; note: string }[]; risk_summary: string;
-  verification_steps: string[]; remediation_steps: string[]; rollback_steps: string[];
+  verification_steps: string[]; remediation_steps: string[]; rollback_steps: string[]; active_verification?: ActiveVerification[];
 };
 export type Summary = {
-  id: number; server_id: number; server_name: string; connection_type: ConnType; cve_ids: string[]; status: "running" | "reported";
+  id: number; server_id: number; server_name: string; connection_type: ConnType; server_environment: Server["environment"]; cve_ids: string[]; status: "running" | "reported";
   turn_count: number; max_turns: number; verdict: string | null; created_at: string;
 };
 export type Assessment = Summary & { final_report: Report | null; steps: Step[] };

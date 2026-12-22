@@ -1,11 +1,11 @@
-﻿"use client";
+"use client";
 import { useEffect, useState } from "react";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { api, errMsg, json, type Fact, type Server } from "@/lib/api";
 import { EMPTY, toForm, type Form } from "./conn-fields";
 import { ServerForm } from "./server-form";
 
-const ENV_COLOR = { prod: "text-red-300 border-red-500/40", staging: "text-yellow-300 border-yellow-500/40", dev: "text-sky-300 border-sky-500/40" };
+const ENV_COLOR = { prod: "text-red-300 border-red-500/40", staging: "text-yellow-300 border-yellow-500/40", lab: "text-fuchsia-300 border-fuchsia-500/40", dev: "text-sky-300 border-sky-500/40" };
 
 export default function ServersPage() {
   const [servers, setServers] = useState<Server[]>([]);

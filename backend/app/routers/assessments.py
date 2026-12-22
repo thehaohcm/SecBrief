@@ -1,3 +1,4 @@
+import logging
 import os
 import uuid
 
@@ -9,8 +10,10 @@ from .. import ai, executor, investigation
 from ..config import settings
 from ..db import get_db
 from ..models import Assessment, Cve, Server
-from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary, ExecResult
+from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary, ExecResult, LabRunIn
 from .servers import _csrf_guard
+
+log = logging.getLogger("uvicorn.error")  # shows up in `docker compose logs backend`
 
 router = APIRouter(prefix="/assessments", tags=["assessments"])
 
@@ -129,6 +132,39 @@ def run_step_command(aid: int, step_id: int, db: Session = Depends(get_db)):
     except executor.ExecError as e:
         raise HTTPException(e.status, e.message)
     return {**res, "output": executor.format_output(res)}
+
+
+def _lab_flag() -> None:
+    if not settings.enable_active_pentest:
+        log.warning("lab_active REFUSED: ENABLE_ACTIVE_PENTEST is off")
+        raise HTTPException(403, "Active Lab Mode is disabled. Set ENABLE_ACTIVE_PENTEST=true in .env and restart (only for lab servers).")
+
+
+@router.post("/{aid}/active-verification/{idx}/run", response_model=ExecResult,
+             dependencies=[Depends(_csrf_guard), Depends(_lab_flag)])
+def run_lab_active(aid: int, idx: int, body: LabRunIn, db: Session = Depends(get_db)):
+    """Option 2 (opt-in): run one report probe on a LAB server. The command comes from the stored report, never the client."""
+    a = _get(db, aid)
+    s = a.server
+
+    def refuse(code: int, msg: str, why: str):
+        log.warning("lab_active REFUSED server=%s name=%r assessment=%s idx=%s code=%s why=%s", s.id, s.name, aid, idx, code, why)
+        raise HTTPException(code, msg)
+
+    if s.environment != "lab":
+        refuse(403, f"Active Lab Mode only runs on servers whose environment is 'lab' (this one is '{s.environment}').", "env")
+    if body.confirm_server_name != s.name:
+        refuse(403, "confirm_server_name does not match the server name exactly.", "name")
+    items = (a.final_report or {}).get("active_verification") if a.final_report else None
+    if a.final_report is None:
+        refuse(409, "Assessment has no final report yet.", "no_report")
+    if not items or not 0 <= idx < len(items):
+        refuse(404, "No such active verification item.", "idx")
+    try:
+        res = executor.run_readonly_command(s, items[idx]["command"], step_id=None, mode="lab_active")
+    except executor.ExecError as e:
+        raise HTTPException(e.status, e.message)
+    return {**res, "output": executor.format_output(res)}  # output is returned only: never stored
 
 
 @router.post("/{aid}/force-report", response_model=AssessmentOut)

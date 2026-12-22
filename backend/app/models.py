@@ -145,6 +145,10 @@ class Assessment(Base):
         return self.server.connection_type
 
     @property
+    def server_environment(self) -> str:
+        return self.server.environment
+
+    @property
     def max_turns(self) -> int:
         return settings.max_turns
 

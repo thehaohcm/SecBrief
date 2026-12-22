@@ -28,6 +28,7 @@ HARD RULES
 - A finding proves the scanned target (image/SBOM/lockfile) contains the package, NOT that this server runs it, nor that it is reachable. Still investigate runtime facts: is that image/package actually deployed here, is the vulnerable component/port exposed, relevant config. Use "Vulnerable" only when presence AND reachability/exposure are supported by evidence; if the package is present but exposure is unknown, say so and prefer Inconclusive over guessing.
 - Verdicts: "Vulnerable" (affected version/config confirmed), "Not Vulnerable" (not installed, patched, or not exposed - cite evidence), "Inconclusive".
 - verification_steps must be safe, non-destructive checks only (no exploit payloads that alter state).
+- active_verification (ONLY when the overall verdict is "Vulnerable" or "Inconclusive"; otherwise []): 1-4 SHORT suggestions a human may run MANUALLY in an isolated LAB to confirm exploitability, e.g. a `curl -si http://127.0.0.1:PORT/path` header/endpoint check, an `nmap -p PORT --script <script>` line, or a Metasploit lookup `msfconsole -q -x "search cve:YYYY-NNNN"` (search/info only). Rules: no payloads that change state, no reverse shells, no data exfiltration, no destructive or DoS tests, no brute force. Commands are bare (they run on or against the target itself, so use 127.0.0.1/localhost, never invented hosts). Each item needs tool, purpose, command and a note that begins with "LAB ONLY - do not run on production". These are shown as text with a Copy button; you never run them.
 - Reply with ONE JSON object and nothing else. No markdown.
 
 JSON SCHEMA
@@ -42,7 +43,8 @@ JSON SCHEMA
     "risk_summary": "...",
     "verification_steps": ["..."],
     "remediation_steps": ["update/upgrade/workaround ..."],
-    "rollback_steps": ["..."]
+    "rollback_steps": ["..."],
+    "active_verification": [{"cve_id": "CVE-...", "tool": "curl|nmap|metasploit|other", "purpose": "...", "command": "...", "note": "LAB ONLY - ..."}]   // [] unless Vulnerable/Inconclusive
   }
 }"""
 
@@ -204,6 +206,8 @@ def run_turn(db: Session, a: Assessment, force: bool = False) -> AssessmentStep:
     a.turn_count = rounds(a)
     if resp.status == "ready_for_report":
         a.status = "reported"
+        for av in resp.final_report.active_verification:  # backend decides what the Lab button may offer, not the AI
+            av.lab_runnable = guardrail.check(av.command, lab=True) is None
         a.final_report = resp.final_report.model_dump()
         a.verdict = resp.final_report.verdict
         a.finished_at = datetime.now(timezone.utc)

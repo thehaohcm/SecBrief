@@ -3,7 +3,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-Env = Literal["prod", "staging", "dev"]
+Env = Literal["prod", "staging", "dev", "lab"]
 ConnType = Literal["manual", "local_docker", "ssh"]
 Verdict = Literal["Vulnerable", "Not Vulnerable", "Inconclusive"]
 
@@ -152,6 +152,21 @@ class CveVerdict(BaseModel):
     note: str = ""
 
 
+class ActiveVerification(BaseModel):
+    """Option 1: a lab-only probe SUGGESTION shown as text. Only the Lab Active endpoint can ever run one."""
+
+    cve_id: str = ""
+    tool: str = "other"
+    purpose: str = ""
+    command: str = Field(max_length=1000)
+    note: str = ""
+    lab_runnable: bool = False  # set by the backend (guardrail lab check); never trusted from the AI
+
+
+class LabRunIn(BaseModel):
+    confirm_server_name: str  # must equal server.name exactly; the command itself is never sent by the client
+
+
 class FinalReport(BaseModel):
     verdict: Verdict
     per_cve: list[CveVerdict] = []
@@ -159,6 +174,26 @@ class FinalReport(BaseModel):
     verification_steps: list[str] = []
     remediation_steps: list[str] = []
     rollback_steps: list[str] = []
+    active_verification: list[ActiveVerification] = []
+
+    @field_validator("active_verification", mode="before")
+    @classmethod
+    def _lenient_av(cls, v: Any) -> Any:
+        """Models drift on this optional section; drop malformed items instead of failing the whole report."""
+        if not isinstance(v, list):
+            return []
+        out = []
+        for x in v[:8]:
+            if isinstance(x, str):
+                x = {"command": x}
+            if not isinstance(x, dict) or not isinstance(x.get("command"), str):
+                continue
+            cmd = x["command"].strip()
+            if not cmd or len(cmd) > 1000:
+                continue
+            item = {k: str(x[k]) for k in ("cve_id", "tool", "purpose", "note") if x.get(k) is not None}
+            out.append({**item, "command": cmd, "lab_runnable": False})  # never trust the model; backend sets it
+        return out
 
     @field_validator("verification_steps", "remediation_steps", "rollback_steps", mode="before")
     @classmethod
@@ -206,6 +241,7 @@ class AssessmentSummary(ORM):
     server_id: int
     server_name: str
     connection_type: str
+    server_environment: str
     cve_ids: list[str]
     status: str
     turn_count: int

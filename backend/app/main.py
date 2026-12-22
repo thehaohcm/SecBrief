@@ -33,6 +33,7 @@ def health():
         "trivy_version": scanner.trivy_version(),
         "docker_exec_enabled": executor.docker_exec_ready(),
         "crypto_configured": bool(settings.app_secret_key),
+        "active_pentest_enabled": settings.enable_active_pentest,
     }
 
 

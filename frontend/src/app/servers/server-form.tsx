@@ -58,7 +58,7 @@ export function ServerForm({ initial, onSaved, onClose }: { initial: Form; onSav
         <input className="inp" placeholder="Name *" value={f.name} onChange={(e) => set({ name: e.target.value })} />
         <input className="inp" placeholder="OS (e.g. Ubuntu 22.04)" value={f.os} onChange={(e) => set({ os: e.target.value })} />
         <select className="inp" value={f.environment} onChange={(e) => set({ environment: e.target.value as Form["environment"] })}>
-          <option>prod</option><option>staging</option><option>dev</option>
+          <option>prod</option><option>staging</option><option>dev</option><option value="lab">lab (isolated test target)</option>
         </select>
         <input className="inp" placeholder="tags, comma separated" value={f.tags} onChange={(e) => set({ tags: e.target.value })} />
       </div>

@@ -252,10 +252,15 @@ def test_connection(server) -> dict:
         return {"ok": False, "message": e.message}
 
 
-def run_readonly_command(server, command: str, step_id: int | None = None) -> dict:
-    """Guardrail -> execute -> {exit_code, stdout, stderr, truncated}. Raises ExecError."""
-    reason = guardrail.check(command)
+def run_readonly_command(server, command: str, step_id: int | None = None, mode: str = "readonly") -> dict:
+    """Guardrail -> execute -> {exit_code, stdout, stderr, truncated}. Raises ExecError.
+
+    mode "lab_active" uses the lab guardrail (loopback-only curl may POST). The caller must already have enforced
+    ENABLE_ACTIVE_PENTEST, environment == "lab" and the typed server name; this only re-checks the command.
+    """
+    reason = guardrail.check(command, lab=(mode == "lab_active"))
     if reason:
+        log.warning("exec REFUSED server=%s step=%s mode=%s reason=%s cmd=%r", server.id, step_id, mode, reason, command[:300])
         raise ExecError(f"Blocked by guardrail: {reason}", 400)
     if server.connection_type not in ("local_docker", "ssh"):
         raise ExecError("This server is in manual mode; run the command yourself and paste the output.", 400)
@@ -273,8 +278,8 @@ def run_readonly_command(server, command: str, step_id: int | None = None) -> di
         code = res["exit_code"]
         return res
     finally:  # audit: what ran and the result code; never the output or any secret
-        log.info("exec server=%s type=%s step=%s exit=%s ms=%d cmd=%r", server.id, server.connection_type, step_id, code,
-                 (time.monotonic() - started) * 1000, command[:300])
+        log.info("exec server=%s name=%r type=%s step=%s mode=%s exit=%s ms=%d cmd=%r", server.id, server.name,
+                 server.connection_type, step_id, mode, code, (time.monotonic() - started) * 1000, command[:300])
 
 
 def format_output(res: dict) -> str:

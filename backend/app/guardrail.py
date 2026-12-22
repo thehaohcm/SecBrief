@@ -1,4 +1,4 @@
-"""Blocklist for AI-proposed commands. Defense in depth only: the human still reads and runs every command."""
+﻿"""Blocklist for AI-proposed commands. Defense in depth only: the human still reads and runs every command."""
 import re
 
 # Allow-by-default + blocklist (as requested). Not a sandbox: a determined bypass is possible,
@@ -29,7 +29,14 @@ _RULES: list[tuple[str, str]] = [
         "package change",
     ),
     (_B + r"iptables\s+-[AIDFRXPZN]", "firewall change"),
-    (_B + r"(?:curl|wget)\b.*\s(?:-o|-O|-T|-d|-X|--output|--data\S*|--upload-file|--post-\S+)(?=\s|=|$)", "download/upload/write via curl|wget"),
+    (_B + r"wget\b.*\s(?:-o|-O|-T|-d|-X|--output|--data\S*|--upload-file|--post-\S+)(?=\s|=|$)", "download/upload/write via wget"),
+    # Plain `wget URL` saves a file into the cwd: only the stdout forms (-O- / -qO-) are read-only.
+    (_B + r"wget" + _E + r"(?!.*\s-[A-Za-z]*O-(?=\s|$))", "wget writes a file (use `curl -s URL`, or wget -qO- URL)"),
+    # In lab mode this rule is replaced by the strict loopback-only validator _lab_curl().
+    (_B + r"curl\b.*\s(?:-o|-O|-T|-d|-X|--output|--data\S*|--upload-file|--post-\S+)(?=\s|=|$)", "download/upload/write via curl"),
+    # Scanners/exploit frameworks are never run by this app (not even in lab mode): suggest them as text only.
+    (_B + r"(?:nmap|masscan|zmap|nikto|sqlmap|hydra|medusa|nuclei|msfconsole|msfvenom|msfrpcd|metasploit|searchsploit|hashcat|ffuf|gobuster|wfuzz)" + _E,
+     "scanner/exploit tool (copy it and run manually in a lab)"),
     (_B + r"(?:eval|exec|source|xargs)" + _E, "indirect execution"),
     (_B + r"(?:ba|z|da|k|c)?sh\s+-c", "shell -c"),
     (_B + r"(?:ssh|scp|sftp|rsync|nc|ncat|netcat|socat|telnet|ftp)" + _E, "remote/network tool"),
@@ -90,8 +97,72 @@ MAX_LEN = 1000
 _DOCKER_EXEC = re.compile(r"^docker\s+exec\s+((?:(?:-u|--user)[\s=][\w.:-]+\s+)*)([A-Za-z0-9][\w.-]*)\s+(\S.*)$", re.S)
 
 
-def check(command: str) -> str | None:
-    """Return the reason the command is blocked, or None if it passes."""
+# ---- Lab Active mode: the ONLY relaxation is a tightly allowlisted loopback-only curl ----
+_CURL_FLAG = re.compile(r"^-[sSiIvkG]+$|^--(?:silent|show-error|head|include|verbose|insecure|path-as-is|compressed|get)$")
+_CURL_VAL_SHORT = {"-X", "-H", "-d", "-A", "-m"}
+_CURL_VAL_LONG = {"--request", "--header", "--data", "--data-raw", "--data-ascii", "--data-urlencode", "--user-agent",
+                  "--max-time", "--connect-timeout"}
+_LOOPBACK_URL = re.compile(r"^(?:https?://)?(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?(?:[/?#]\S*)?$", re.I)
+
+
+def _lab_curl(args: list[str]) -> str | None:
+    """args[0] is `curl`. Strict option allowlist; every positional must be a loopback URL; no file refs; no -L."""
+    urls, i = 0, 1
+    while i < len(args):
+        t = args[i]
+        takes_value = t in _CURL_VAL_SHORT or t in _CURL_VAL_LONG
+        for tok in (t, args[i + 1] if takes_value and i + 1 < len(args) else ""):
+            if "@" in tok:  # -d @file, --data-urlencode x@file, http://user@host
+                return "lab curl: '@' (file reference / userinfo) not allowed"
+        if takes_value:
+            i += 2
+            continue
+        if _CURL_FLAG.match(t) or re.match(r"^-[XHdAm]\S+$", t):  # flags, or attached value like -XPOST
+            i += 1
+            continue
+        m = re.match(r"^(--[a-z-]+)=", t)
+        if m and m.group(1) in _CURL_VAL_LONG:
+            i += 1
+            continue
+        if t.startswith("-"):
+            return f"lab curl: option {t.split('=')[0]} not allowed (allowed: -s -S -i -I -v -k -G -X -H -d -A -m, --data*, --max-time)"
+        if not _LOOPBACK_URL.match(t):
+            return "lab curl: URL must be http(s) on localhost / 127.0.0.1 / [::1]"
+        urls += 1
+        i += 1
+    return None if urls else "lab curl: a loopback URL is required"
+
+def _lab_check(stripped: str) -> str | None:
+    import shlex
+
+    try:
+        lex = shlex.shlex(stripped, posix=True, punctuation_chars=True)
+        lex.whitespace_split = True
+        tokens = list(lex)
+    except ValueError:
+        return "unparseable quoting"
+    segs, cur = [], []
+    for t in tokens:
+        if t and set(t) <= set("|&;()<>"):
+            segs.append(cur)
+            cur = []
+        else:
+            cur.append(t)
+    segs.append(cur)
+    for seg in segs:
+        for idx, t in enumerate(seg):
+            if t.rsplit("/", 1)[-1].lower() == "curl":
+                why = _lab_curl(seg[idx:])
+                if why:
+                    return why
+    return None
+
+
+def check(command: str, lab: bool = False) -> str | None:
+    """Return the reason the command is blocked, or None if it passes.
+
+    lab=True (Active Lab Mode) keeps every rule except that plain `curl` may use -X/-d/--data* against loopback only.
+    """
     cmd = (command or "").strip()
     if not cmd:
         return "empty command"
@@ -99,12 +170,16 @@ def check(command: str) -> str | None:
         return "command too long"
     m = _DOCKER_EXEC.match(cmd)
     if m:
-        return check(m.group(3))
+        return check(m.group(3), lab)
     stripped = _SAFE_REDIRECT.sub(" ", cmd)
     for rx, why in _SYNTAX:
         if rx.search(stripped):
             return why
     for rx, why in _COMPILED:
+        if lab and why == "download/upload/write via curl":
+            continue  # handled by the strict validator below
         if rx.search(stripped):
             return why
+    if lab:
+        return _lab_check(stripped)
     return None

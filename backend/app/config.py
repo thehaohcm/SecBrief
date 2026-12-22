@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     max_turns: int = 5
     app_secret_key: str = ""  # any string; Fernet key is derived from it (SHA-256)
     enable_local_docker_exec: bool = False  # also requires the docker.sock mount in docker-compose.yml
+    enable_active_pentest: bool = False  # Lab Active mode: also needs server.environment == "lab" + typed server name
 
 
 settings = Settings()
