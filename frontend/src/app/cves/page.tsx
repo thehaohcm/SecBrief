@@ -133,7 +133,7 @@ export default function CvesPage() {
       </div>
 
 
-      <NvdResults state={nvd} sel={sel} toggle={toggle} />
+      <NvdResults state={nvd} sel={sel} toggle={toggle} severity={severity} />
 
       <div className="card overflow-hidden">
         <table className="w-full text-left text-sm">
