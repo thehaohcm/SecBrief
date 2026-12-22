@@ -1,7 +1,7 @@
 "use client";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { FileText, Flame, ImagePlus, Loader2, Send, X } from "lucide-react";
-import { api, errMsg, imgUrl, SEV, VERDICT, type Assessment, type Cve, type Fact } from "@/lib/api";
+import { api, errMsg, imgUrl, SEV, VERDICT, type Assessment, type Cve, type Fact, type Finding } from "@/lib/api";
 import { BlockedNotice, CommandBox, ReportView } from "./parts";
 
 export default function Workspace({ params }: { params: Promise<{ id: string }> }) {
@@ -9,6 +9,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
   const [a, setA] = useState<Assessment | null>(null);
   const [cves, setCves] = useState<Cve[]>([]);
   const [facts, setFacts] = useState<Fact[]>([]);
+  const [findings, setFindings] = useState<Finding[]>([]);
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -19,6 +20,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
     const cur = next ?? (await api<Assessment>(`/assessments/${id}`));
     setA(cur);
     setFacts(await api<Fact[]>(`/servers/${cur.server_id}/facts`));
+    setFindings(await api<Finding[]>(`/servers/${cur.server_id}/findings`));
     return cur;
   }, [id]);
 
@@ -66,6 +68,16 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
               </div>
               <div className="text-zinc-500">{c.vendor} {c.product}</div>
               <p className="text-zinc-400">{c.description}</p>
+              {findings.filter((f) => f.cve_id === c.id).map((f) => (
+                <div key={f.id} className="rounded border border-zinc-700 bg-black/30 p-1.5 font-mono">
+                  <div className="text-zinc-300">{f.pkg_name}</div>
+                  <div className="text-zinc-500">
+                    installed <span className="text-red-300">{f.installed_version || "?"}</span>{" "}
+                    fixed <span className={f.fixed_version ? "text-emerald-300" : "text-yellow-400"}>{f.fixed_version || "no fix"}</span>
+                  </div>
+                  <div className="truncate text-zinc-600" title={f.target}>Trivy: {f.target}</div>
+                </div>
+              ))}
             </div>
           ))}
         </div>

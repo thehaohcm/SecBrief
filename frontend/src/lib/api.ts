@@ -6,6 +6,11 @@ export type Cve = {
   id: string; description: string; severity: string; cvss_score: number | null; vendor: string; product: string;
   published_at: string | null; known_exploited: boolean; required_action: string; source: string;
 };
+export type Finding = {
+  id: number; cve_id: string; pkg_name: string; installed_version: string; fixed_version: string;
+  severity: string; target: string; target_kind: string; scanned_at: string;
+};
+export type ScanResult = { target: string; target_kind: string; total: number; counts_by_severity: Record<string, number>; findings: Finding[] };
 export type Command = { purpose: string; command: string; safety_level: string };
 export type Step = {
   id: number; step_no: number; ai_status: "need_more_info" | "ready_for_report"; reasoning: string;

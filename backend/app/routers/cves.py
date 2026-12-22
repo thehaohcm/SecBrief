@@ -45,7 +45,7 @@ def list_cves(
 
 @router.get("/{cve_id}", response_model=CveOut)
 def get_cve(cve_id: str, db: Session = Depends(get_db)):
-    c = db.get(Cve, cve_id.upper())
+    c = db.get(Cve, cve_id) or db.get(Cve, cve_id.upper())
     if not c:
         raise HTTPException(404, "CVE not found")
     return c

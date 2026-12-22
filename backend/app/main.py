@@ -7,7 +7,8 @@ from fastapi.staticfiles import StaticFiles
 from . import models  # noqa: F401  (register tables)
 from .config import settings
 from .db import Base, engine
-from .routers import assessments, cves, servers
+from . import scanner
+from .routers import assessments, cves, scan, servers
 
 Base.metadata.create_all(engine)  # ponytail: no migrations; add Alembic when the schema first changes
 os.makedirs(settings.upload_dir, exist_ok=True)
@@ -25,10 +26,15 @@ api = APIRouter(prefix="/api")
 
 @api.get("/health")
 def health():
-    return {"ok": True, "ai_configured": bool(settings.ai_api_key and settings.ai_model_id)}
+    return {
+        "ok": True,
+        "ai_configured": bool(settings.ai_api_key and settings.ai_model_id),
+        "trivy_version": scanner.trivy_version(),
+    }
 
 
 api.include_router(servers.router)
+api.include_router(scan.router)
 api.include_router(cves.router)
 api.include_router(assessments.router)
 app.include_router(api)

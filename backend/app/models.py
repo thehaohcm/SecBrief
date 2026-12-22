@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import TypeDecorator
 
@@ -69,6 +69,26 @@ class Cve(Base):
     source: Mapped[str] = mapped_column(String(16), default="cisa")
     raw: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     synced_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+
+
+class Finding(Base):
+    """Deterministic Trivy result: this server/target has this package at this version affected by this CVE."""
+
+    __tablename__ = "findings"
+    __table_args__ = (Index("ix_findings_server_cve", "server_id", "cve_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    server_id: Mapped[int] = mapped_column(ForeignKey("servers.id", ondelete="CASCADE"))
+    cve_id: Mapped[str] = mapped_column(ForeignKey("cves.id"))
+    pkg_name: Mapped[str] = mapped_column(String(300))
+    installed_version: Mapped[str] = mapped_column(String(200), default="")
+    fixed_version: Mapped[str] = mapped_column(String(300), default="")  # "" = no fix published
+    severity: Mapped[str] = mapped_column(String(16), default="UNKNOWN", index=True)
+    target: Mapped[str] = mapped_column(String(300))
+    target_kind: Mapped[str] = mapped_column(String(16))  # image | sbom | lockfile
+    scanned_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+
+    cve: Mapped["Cve"] = relationship()
 
 
 class Assessment(Base):

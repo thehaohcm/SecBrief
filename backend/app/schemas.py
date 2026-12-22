@@ -65,6 +65,27 @@ class CveList(BaseModel):
     total: int
 
 
+# ---------- trivy findings ----------
+class FindingOut(ORM):
+    id: int
+    cve_id: str
+    pkg_name: str
+    installed_version: str
+    fixed_version: str
+    severity: str
+    target: str
+    target_kind: str
+    scanned_at: datetime
+
+
+class ScanResult(BaseModel):
+    target: str
+    target_kind: str
+    total: int
+    counts_by_severity: dict[str, int]
+    findings: list[FindingOut]
+
+
 # ---------- AI contract (what the model must return) ----------
 class NextCommand(BaseModel):
     purpose: str

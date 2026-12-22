@@ -3,12 +3,14 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Flame, Loader2, Play, RefreshCw, Search } from "lucide-react";
 import { api, errMsg, json, SEV, type Assessment, type Cve, type Server } from "@/lib/api";
+import ScanTab from "./scan-tab";
 
 const PAGE = 50;
 const SEVS = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"];
 
 export default function CvesPage() {
   const router = useRouter();
+  const [tab, setTab] = useState<"feed" | "scan">("feed");
   const [q, setQ] = useState("");
   const [qDeb, setQDeb] = useState("");
   const [severity, setSeverity] = useState("");
@@ -55,21 +57,13 @@ export default function CvesPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-60 flex-1">
-          <Search size={14} className="absolute left-2.5 top-2.5 text-zinc-500" />
-          <input className="inp pl-8" placeholder="CVE ID, vendor, product, keyword" value={q} onChange={(e) => setQ(e.target.value)} />
-        </div>
-        <select className="inp w-36" value={severity} onChange={(e) => { setSeverity(e.target.value); setOffset(0); }}>
-          <option value="">All severities</option>
-          {SEVS.map((s) => <option key={s}>{s}</option>)}
-        </select>
-        <label className="flex items-center gap-1.5 text-sm text-zinc-400">
-          <input type="checkbox" checked={kev} onChange={(e) => { setKev(e.target.checked); setOffset(0); }} /> KEV only
-        </label>
-        <button className="btn-ghost" onClick={sync} disabled={!!busy}>
-          {busy === "sync" ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Sync CVEs
-        </button>
+      <div className="flex gap-1 border-b border-zinc-800">
+        {([["feed", "CVE Feed"], ["scan", "Trivy Scan"]] as const).map(([k, label]) => (
+          <button key={k} onClick={() => setTab(k)}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? "border-emerald-500 text-zinc-100" : "border-transparent text-zinc-500 hover:text-zinc-300"}`}>
+            {label}
+          </button>
+        ))}
       </div>
 
       <div className="card flex flex-wrap items-center gap-2 p-3">
@@ -87,6 +81,26 @@ export default function CvesPage() {
       </div>
 
       {msg && <p className={`text-sm ${msg.ok ? "text-emerald-400" : "text-red-400"}`}>{msg.text}</p>}
+
+      {tab === "scan" ? <ScanTab serverId={serverId} sel={sel} toggle={toggle} /> : (
+      <>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-60 flex-1">
+          <Search size={14} className="absolute left-2.5 top-2.5 text-zinc-500" />
+          <input className="inp pl-8" placeholder="CVE ID, vendor, product, keyword" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <select className="inp w-36" value={severity} onChange={(e) => { setSeverity(e.target.value); setOffset(0); }}>
+          <option value="">All severities</option>
+          {SEVS.map((s) => <option key={s}>{s}</option>)}
+        </select>
+        <label className="flex items-center gap-1.5 text-sm text-zinc-400">
+          <input type="checkbox" checked={kev} onChange={(e) => { setKev(e.target.checked); setOffset(0); }} /> KEV only
+        </label>
+        <button className="btn-ghost" onClick={sync} disabled={!!busy}>
+          {busy === "sync" ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Sync CVEs
+        </button>
+      </div>
+
 
       <div className="card overflow-hidden">
         <table className="w-full text-left text-sm">
@@ -118,6 +132,8 @@ export default function CvesPage() {
           <button className="btn-ghost" disabled={offset + PAGE >= data.total} onClick={() => setOffset(offset + PAGE)}>Next</button>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

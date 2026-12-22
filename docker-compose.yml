@@ -8,6 +8,8 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
     volumes:
       - ./data:/data
+      # Named volume, not a bind mount: Trivy's bbolt DB locks/slows badly on Windows bind mounts.
+      - trivy_cache:/root/.cache/trivy
     ports:
       - "8000:8000"
     healthcheck:
@@ -30,3 +32,6 @@ services:
       backend:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  trivy_cache:

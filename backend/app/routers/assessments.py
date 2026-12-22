@@ -53,7 +53,7 @@ async def _save_image(f: UploadFile) -> str:
 def create(body: AssessmentCreate, db: Session = Depends(get_db)):
     if not db.get(Server, body.server_id):
         raise HTTPException(404, "Server not found")
-    ids = list(dict.fromkeys(i.strip().upper() for i in body.cve_ids))
+    ids = list(dict.fromkeys(i.strip() for i in body.cve_ids))  # exact: Trivy also stores GHSA-xxxx (lowercase) ids
     found = set(db.scalars(select(Cve.id).where(Cve.id.in_(ids))))
     missing = [i for i in ids if i not in found]
     if missing:

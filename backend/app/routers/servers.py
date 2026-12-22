@@ -1,13 +1,13 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..models import Server, ServerFact
-from ..schemas import FactIn, FactOut, ServerIn, ServerOut
+from ..models import Finding, Server, ServerFact
+from ..schemas import FactIn, FactOut, FindingOut, ServerIn, ServerOut
 
 router = APIRouter(prefix="/servers", tags=["servers"])
 
@@ -64,6 +64,17 @@ def delete_server(server_id: int, db: Session = Depends(get_db)):
         db.rollback()
         raise HTTPException(409, "Server has assessments; delete them first")
     return Response(status_code=204)
+
+
+@router.get("/{server_id}/findings", response_model=list[FindingOut])
+def list_findings(server_id: int, q: str = "", severity: str | None = None, db: Session = Depends(get_db)):
+    _get(db, server_id)
+    stmt = select(Finding).where(Finding.server_id == server_id)
+    if q.strip():
+        stmt = stmt.where(or_(Finding.cve_id.icontains(q.strip(), autoescape=True), Finding.pkg_name.icontains(q.strip(), autoescape=True)))
+    if severity:
+        stmt = stmt.where(Finding.severity == severity.upper())
+    return db.scalars(stmt.order_by(Finding.cve_id, Finding.pkg_name)).all()
 
 
 @router.get("/{server_id}/facts", response_model=list[FactOut])

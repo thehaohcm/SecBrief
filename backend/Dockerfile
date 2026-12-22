@@ -1,4 +1,8 @@
+# Static Go binary: runs on python:slim, multi-arch resolved by buildx. Bump the tag deliberately.
+FROM aquasec/trivy:0.77.0 AS trivy
+
 FROM python:3.12-slim
+COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /srv
 COPY requirements.txt .
