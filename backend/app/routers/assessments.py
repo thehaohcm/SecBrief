@@ -12,7 +12,7 @@ from .. import ai, executor, export, investigation, live, nvd, refs
 from ..config import settings
 from ..db import get_db
 from ..models import Assessment, Cve, Server
-from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary, ExecResult, LiveOut, LiveStepIn
+from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary, ExecResult, LiveExtendIn, LiveOut, LiveProgressOut, LiveStepIn
 from .servers import _csrf_guard
 
 log = logging.getLogger("uvicorn.error")  # shows up in `docker compose logs backend`
@@ -76,7 +76,7 @@ def create(body: AssessmentCreate, db: Session = Depends(get_db)):
             except nvd.Expired as e:
                 raise HTTPException(404, str(e))
     # No CVE picked = AUTO: the AI maps the target, CVEs are discovered from the observed facts (NVD).
-    a = Assessment(server_id=body.server_id, cve_ids=ids, auto=bool(body.auto or not ids))
+    a = Assessment(server_id=body.server_id, cve_ids=ids, auto=bool(body.auto or not ids), attack_mode=body.attack_mode)
     db.add(a)
     db.commit()
     try:
@@ -102,16 +102,23 @@ def get_one(aid: int, db: Session = Depends(get_db)):
 
 
 @router.get("/{aid}/export")
-def export_report(aid: int, format: Literal["md", "json"] = "md", db: Session = Depends(get_db)):
-    """Download the assessment as Markdown or JSON. DB read only: no AI call, no command execution."""
+def export_report(aid: int, format: Literal["md", "json", "doc", "docx"] = "md", lang: Literal["en", "vi"] = "en",
+                  db: Session = Depends(get_db)):
+    """Download the assessment as Markdown, JSON, HTML (.doc) or a real Word document (.docx); lang=vi = Vietnamese
+    headings/labels (AI text, CVE descriptions and facts stay verbatim). DB read only: no AI call."""
     a = _get(db, aid)
     data = export.build(db, a)
     if format == "json":
         body, ctype, ext = json.dumps(data, ensure_ascii=False, indent=2), "application/json", "json"
+    elif format == "doc":
+        body, ctype, ext = export.to_html(data, lang), "application/msword; charset=utf-8", "doc"
+    elif format == "docx":
+        body, ctype, ext = (export.to_docx(data, lang),
+                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx")
     else:
-        body, ctype, ext = export.to_markdown(data), "text/markdown; charset=utf-8", "md"
+        body, ctype, ext = export.to_markdown(data, lang), "text/markdown; charset=utf-8", "md"
     return Response(body, media_type=ctype, headers={
-        "Content-Disposition": f'attachment; filename="{export.filename(a, ext)}"',  # ASCII [A-Za-z0-9_.-] only
+        "Content-Disposition": f'attachment; filename="{export.filename(a, ext, lang)}"',  # ASCII [A-Za-z0-9_.-] only
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "no-store",
     })
@@ -189,6 +196,12 @@ def get_live(aid: int, db: Session = Depends(get_db)):
     return live.state(_get(db, aid))
 
 
+@router.get("/{aid}/live/progress", response_model=LiveProgressOut)
+def live_progress(aid: int, db: Session = Depends(get_db)):
+    """What the in-flight round is doing right now (the panel polls this every second while POST /live/step blocks)."""
+    return live.progress(_get(db, aid).id)
+
+
 @router.post("/{aid}/live/step", response_model=LiveOut, dependencies=[Depends(_csrf_guard), Depends(_live_flag)])
 def live_step(aid: int, body: LiveStepIn | None = None, db: Session = Depends(get_db)):
     """Run ONE live round: the AI picks a command, the backend executes it on the target (SSH / local docker) and
@@ -204,6 +217,38 @@ def live_step(aid: int, body: LiveStepIn | None = None, db: Session = Depends(ge
         db.rollback()
         raise HTTPException(502, str(e))
     return live.state(a)
+
+
+@router.post("/{aid}/live/extend", response_model=LiveOut, dependencies=[Depends(_csrf_guard), Depends(_live_flag)])
+def live_extend(aid: int, body: LiveExtendIn | None = None, db: Session = Depends(get_db)):
+    """Continue (+N rounds): the round limit is reached but the AI still wants to attack. Raise the cap of THIS run and
+    immediately run ONE extra live round (the AI is told to attack, not to write the report). Costs another AI call."""
+    a = _get(db, aid)
+    if a.server.connection_type == "manual":
+        raise HTTPException(400, "Live mode needs SSH or local Docker execution (this server is in manual mode).")
+    if a.live_status == "done":
+        raise HTTPException(409, "The live run already finished. Reset it first to run it again.")
+    n = int(body.rounds) if body else 1
+    a.live_max_rounds = live.max_rounds(a) + n
+    db.commit()
+    try:
+        stopped = live.run_round(db, a, force=False, extra=True) is None
+    except ai.AIError as e:
+        db.rollback()
+        raise HTTPException(502, str(e))
+    if stopped:
+        # Stop was pressed while the AI was choosing: nothing ran, so undo the extension (limit stays as it was)
+        a.live_max_rounds = max(1, live.max_rounds(a) - n)
+        db.commit()
+    return live.state(a)
+
+
+@router.post("/{aid}/live/stop", dependencies=[Depends(_csrf_guard), Depends(_live_flag)])
+def live_stop(aid: int, db: Session = Depends(get_db)):
+    """Stop ASAP: the frontend stops its loop and the round in flight will not execute the command the AI is
+    choosing right now (if it is already executing, that round finishes and is kept)."""
+    live.request_stop(_get(db, aid).id)
+    return {"stopping": True}
 
 
 @router.delete("/{aid}/live", status_code=204, dependencies=[Depends(_csrf_guard), Depends(_live_flag)])

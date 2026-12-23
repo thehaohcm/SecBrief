@@ -25,11 +25,15 @@ export function ExportMenu({ id }: { id: number }) {
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-20 mt-1 w-60 overflow-hidden rounded-md border border-zinc-700 bg-zinc-900 shadow-lg">
+          <a role="menuitem" className={item} href={exportUrl(id, "docx")} download onClick={() => setOpen(false)}><FileText size={14} /> Download Word (.docx)</a>
           <a role="menuitem" className={item} href={exportUrl(id, "md")} download onClick={() => setOpen(false)}><FileText size={14} /> Download Markdown (.md)</a>
           <a role="menuitem" className={item} href={exportUrl(id, "json")} download onClick={() => setOpen(false)}><FileJson size={14} /> Download JSON (.json)</a>
           <button role="menuitem" className={item} onClick={() => { setOpen(false); setTimeout(() => window.print(), 50); }}>
             <Printer size={14} /> Print / Save as PDF
           </button>
+          <div className="border-t border-zinc-800 px-3 py-1 pt-1.5 text-[11px] font-semibold uppercase text-zinc-500">Tiếng Việt (báo cáo)</div>
+          <a role="menuitem" className={item} href={exportUrl(id, "docx", "vi")} download onClick={() => setOpen(false)}><FileText size={14} /> Tải Word (.docx) - Tiếng Việt</a>
+          <a role="menuitem" className={item} href={exportUrl(id, "md", "vi")} download onClick={() => setOpen(false)}><FileText size={14} /> Tải Markdown (.md) - Tiếng Việt</a>
         </div>
       )}
     </div>

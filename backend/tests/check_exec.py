@@ -145,6 +145,19 @@ try:
 except executor.ExecError as e:
     assert e.status == 504
 executor.TIMEOUT = 30
+# grep/find exit 1 with no output = nothing matched: must not read like a failure in the textarea
+assert "nothing matched" in executor.format_output({"exit_code": 1, "stdout": "", "stderr": "", "truncated": False})
+assert executor.format_output({"exit_code": 0, "stdout": "ok\n", "stderr": "", "truncated": False}) == "ok\n[exit code: 0]"
+# minimal containers: `ss: not found` (exit 127) must carry the missing tool name + a hint for the AI
+out = executor.format_output({"exit_code": 127, "stdout": "", "stderr": "sh: 1: ss: not found\n", "truncated": False})
+assert "[exit code: 127]" in out and "'ss' is not installed" in out and "do not propose `ss` again" in out, out
+out = executor.format_output({"exit_code": 127, "stdout": "", "stderr": "bash: curl: command not found\n", "truncated": False})
+assert "'curl' is not installed" in out, out
+assert executor._missing_tool("sh: 1: foo: not found") == "foo" and executor._missing_tool("ls: cannot access x") == ""
+# a broken pipeline is not a missing tool (was reported as `-40 is not installed` before)
+assert executor._missing_tool("sh: 1: path | head -40: not found") == ""
+out = executor.format_output({"exit_code": 127, "stdout": "", "stderr": "sh: 1: path | head -40: not found\nwrite /dev/stdout: broken pipe\n", "truncated": False})
+assert "[hint:" not in out, out  # no bogus `-40 is not installed` hint
 
 # --- ssh: TOFU pin, host key mismatch ---
 class Key:

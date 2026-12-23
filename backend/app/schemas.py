@@ -294,13 +294,20 @@ class LiveExploited(BaseModel):
     cve_id: str = ""
     technique: str = ""
     command: str = ""
+    command_plain: str = ""  # bare Kali/host form of `command` (docker wrapper stripped), filled by with_report_steps
     evidence: str = ""
     impact: str = ""
+    steps: list[str] = []  # ordered reproduction steps a human can follow (shown in the panel + exported)
 
-    @field_validator("cve_id", "technique", "command", "evidence", "impact", mode="before")
+    @field_validator("cve_id", "technique", "command", "command_plain", "evidence", "impact", mode="before")
     @classmethod
     def _str(cls, v: Any) -> str:
         return _s(v)
+
+    @field_validator("steps", mode="before")
+    @classmethod
+    def _steps(cls, v: Any) -> Any:
+        return _strs(v)
 
 
 class LiveCveOut(BaseModel):
@@ -321,11 +328,19 @@ class LiveFinding(BaseModel):
     severity: str = "Medium"  # Critical | High | Medium | Low
     detail: str = ""
     evidence: str = ""
+    cwe: str = ""  # e.g. CWE-22 (optional, for a non-CVE finding)
+    cvss: str = ""  # e.g. CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N (optional)
+    steps: list[str] = []  # ordered reproduction steps a human can follow
 
-    @field_validator("title", "severity", "detail", "evidence", mode="before")
+    @field_validator("title", "severity", "detail", "evidence", "cwe", "cvss", mode="before")
     @classmethod
     def _str(cls, v: Any) -> str:
         return _s(v)
+
+    @field_validator("steps", mode="before")
+    @classmethod
+    def _steps(cls, v: Any) -> Any:
+        return _strs(v)
 
 
 class LiveReport(BaseModel):
@@ -405,12 +420,18 @@ class LiveStepIn(BaseModel):
     force: bool = False
 
 
+class LiveExtendIn(BaseModel):
+    """Extend the live round cap (Continue button). Each extra round calls the AI again: it can cost more money."""
+    rounds: int = Field(1, ge=1, le=25)
+
+
 # ---------- assessments ----------
 class AssessmentCreate(BaseModel):
     server_id: int
     # Empty = AUTO: no CVE picked; the AI maps the target and CVEs are discovered from the observed facts (NVD).
     cve_ids: list[str] = Field(default_factory=list, max_length=10)
     auto: bool = False
+    attack_mode: Literal["whitebox", "blackbox"] = "whitebox"  # live phase: shell inside target vs attack from outside
 
 
 class StepOut(ORM):
@@ -434,6 +455,7 @@ class AssessmentSummary(ORM):
     server_environment: str
     cve_ids: list[str]
     auto: bool = False
+    attack_mode: str = "whitebox"  # blackbox | whitebox
     status: str
     turn_count: int
     max_turns: int
@@ -474,7 +496,26 @@ class LiveStepOut(ORM):
     exit_code: int | None
     observations: list[LiveObservation]
     loot: list[LiveLoot]
+    facts: list[LiveLoot] = []  # target facts recorded in this round (they feed CVEs + the report)
+    plain_command: str | None = None  # same command without the docker wrapper: runnable directly on Kali/a host
     created_at: datetime
+
+    @field_validator("facts", mode="before")
+    @classmethod
+    def _facts(cls, v: Any) -> Any:
+        return _dicts(v, 40)  # NULL on pre-existing rows -> []
+
+
+class LiveAttackStep(BaseModel):
+    """One proven step taken so far (round + command + evidence): the how-to-attack guide available before `done`."""
+
+    round: int = 0
+    cve_id: str = ""
+    technique: str = ""
+    command: str = ""
+    plain: str = ""  # bare Kali/host form of `command` (docker run wrapper stripped)
+    evidence: str = ""
+    note: str = ""
 
 
 class LiveOut(BaseModel):
@@ -483,6 +524,50 @@ class LiveOut(BaseModel):
     turns: int  # rounds executed so far
     max_rounds: int
     model: str  # the model that runs the live mode (LIVE_AI_MODEL_ID or AI_MODEL_ID)
+    attack_mode: str = "whitebox"  # blackbox (from outside) | whitebox (shell inside the target)
     cve_ids: list[str] = []  # CVEs in scope (auto-discovered ones appear here as they are found)
     report: LiveReport | None
+    attack_so_far: list[LiveAttackStep] = []  # successful rounds while the final report is not written yet
     steps: list[LiveStepOut]
+
+
+class LiveProgressOut(BaseModel):
+    """The round running RIGHT NOW (POST /live/step is blocking): polled by the UI to show the live log."""
+
+    active: bool = False  # True while one round is in flight
+    round: int | None = None
+    max_rounds: int | None = None
+    phase: str | None = None  # thinking (AI) | executing (command on the target) | saving
+    command: str | None = None
+    purpose: str = ""
+    technique: str = ""
+    cve_id: str = ""
+    reasoning: str = ""
+    started_at: float | None = None  # epoch seconds: when the round started
+    phase_since: float | None = None  # epoch seconds: when the current phase started
+
+
+# ---------- real attack (one-click: URL -> server + assessment -> live attack loop) ----------
+class RealAttackIn(BaseModel):
+    """Start a REAL attack on a URL: the server to exec into is auto-detected from the URL host (a docker container
+    or a registered server) unless `server_id` is given. Empty `cve_ids` = AUTO (CVEs discovered from the facts).
+    attack_mode: blackbox (default, only the URL/network via the host docker toolbox) or whitebox (shell in target)."""
+
+    url: str = Field(min_length=1, max_length=2048)
+    server_id: int | None = None
+    container_name: str | None = Field(None, max_length=200)  # optional explicit docker container for local_docker
+    cve_ids: list[str] = Field(default_factory=list, max_length=10)
+    attack_mode: Literal["whitebox", "blackbox"] = "blackbox"
+    scan_image: bool = True  # auto Trivy scan of the container image (background) -> findings in the report
+
+
+class RealAttackOut(BaseModel):
+    assessment_id: int
+    server_id: int
+    server_name: str
+    connection_type: str
+    url: str
+    probe_url: str = ""  # what the AI is told to attack (differs for http://localhost:<published port>/ URLs)
+    cve_ids: list[str] = []
+    attack_mode: str = "blackbox"
+    max_rounds: int

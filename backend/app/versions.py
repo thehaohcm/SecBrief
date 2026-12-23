@@ -99,10 +99,28 @@ def norm_product(p: str | None) -> str:
     return re.sub(r"[\s._/+-]+", "_", (p or "").lower()).strip("_")
 
 
+# Only these suffixes after the product name are editions of the SAME product ("nginx_open_source", "log4j_core");
+# anything else is another product ("nginx_ui" = Nginx UI, "nginx_gateway_fabric" = F5's Kubernetes gateway).
+_VARIANTS = {"open_source", "opensource", "core", "plus", "pro", "enterprise", "community", "server", "oss",
+             "mainline", "stable", "source", "free", "community_edition"}
+
+
 def accept_name(name: str):
-    """Free-text product: 'tomcat' and 'apache tomcat' both accept CPE product 'tomcat'."""
+    """Free-text product: 'tomcat' and 'apache tomcat' both accept CPE product 'tomcat'; 'nginx' also accepts
+    'nginx_open_source' / 'nginx_plus' (same product, edition suffix) but NOT 'nginx_ui' / 'nginx_gateway_fabric'."""
     n = norm_product(name)
-    return lambda p: bool(norm_product(p)) and (norm_product(p) == n or n.endswith("_" + norm_product(p)) or norm_product(p).startswith(n + "_"))
+
+    def ok(p) -> bool:
+        q = norm_product(p)
+        if not q or not n:
+            return False
+        if q == n or n.endswith("_" + q):
+            return True
+        if q.startswith(n + "_"):
+            suffix = q[len(n) + 1:]
+            return suffix in _VARIANTS or suffix.split("_")[0] in _VARIANTS
+        return False
+    return ok
 
 
 @dataclass

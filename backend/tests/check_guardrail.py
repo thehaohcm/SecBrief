@@ -51,6 +51,8 @@ LIVE_ALLOWED = [
     "perl -e 'print 1'", "tar xzf /tmp/x.tgz", "sed -i 's/a/b/' /tmp/f", "echo ${IFS}", "msfconsole -q -x 'use exploit/x; run'",
     "echo " + "a" * 1500, "cat /etc/passwd", "cat /root/.ssh/id_rsa", "printenv | grep -i pass",
     "systemctl status ssh", "ps aux | grep sshd",
+    "docker run --rm --network container:web1 curlimages/curl -sI http://127.0.0.1/",
+    "docker run --rm --network container:web1 instrumentisto/nmap -sV -p- 127.0.0.1",
 ]
 LIVE_BLOCKED = [
     "rm -rf /", "rm -rf /*", "rm -fr /etc", "rm -rf ~", "rm -rf /data", "rm -rf /usr", "rm -rf /home",
@@ -58,7 +60,7 @@ LIVE_BLOCKED = [
     "kill -9 1", "kill -1", "iptables -F", "iptables -P INPUT DROP", "ufw disable", "nft flush ruleset",
     "docker system prune -af", "docker rmi nginx", "docker rm -f web", "docker volume prune",
     "docker compose -f x.yml down -v", "kubectl delete ns prod", "helm upgrade x y", "apt-get remove nginx",
-    "yum autoremove", "chmod -R 777 /", "passwd root", "userdel root", "docker exec web rm -rf /", "echo " + "a" * 2500,
+    "yum autoremove", "chmod -R 777 /", "passwd root", "userdel root", "docker exec web rm -rf /", "echo " + "a" * 4500,
     "pkill sshd", "kill -9 $(cat /var/run/sshd.pid)", "systemctl restart ssh", "service sshd stop", "systemctl restart ssh.service",
 ]
 

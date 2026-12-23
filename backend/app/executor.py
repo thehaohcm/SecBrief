@@ -44,10 +44,11 @@ def docker_exec_ready() -> bool:
     return settings.enable_local_docker_exec and os.path.exists(DOCKER_SOCK) and shutil.which("docker") is not None
 
 
-def _require_docker(server) -> None:
+def _require_docker(server, need_container: bool = True) -> None:
     if not docker_exec_ready():
         raise ExecError(DOCKER_HELP, 400)
-    if not server.container_name or not NAME_RE.match(server.container_name):
+    # host-side `docker run` (black box / toolbox) does not touch the target container: a URL-only target has none
+    if need_container and (not server.container_name or not NAME_RE.match(server.container_name)):
         raise ExecError("Invalid or missing container name.", 400)
 
 
@@ -266,12 +267,19 @@ def test_connection(server) -> dict:
         return {"ok": False, "message": e.message}
 
 
+def _host_side(server, command: str, blackbox: bool) -> bool:
+    """Run on the HOST (this backend container: docker CLI + socket) instead of `docker exec` into the target:
+    black box attacks everything from outside; in white box the `docker ...` toolbox commands."""
+    return server.connection_type == "local_docker" and (blackbox or bool(re.match(r"\s*docker\s", command or "")))
+
+
 def run_command(server, command: str, step_id: int | None = None, policy: str = "readonly",
-                timeout: int | None = None) -> dict:
+                timeout: int | None = None, blackbox: bool = False) -> dict:
     """Guardrail -> execute -> {exit_code, stdout, stderr, truncated}. Raises ExecError.
 
     policy "readonly" (triage: nothing may change) or "live" (ENABLE_LIVE_EXEC: real attack, irreversible
-    destruction still blocked). The caller enforces the feature flag; this only re-checks the command.
+    destruction still blocked). blackbox=True runs the command on the host instead of inside the target container.
+    The caller enforces the feature flag; this only re-checks the command.
     """
     reason = guardrail.check(command, policy=policy)
     if reason:
@@ -285,7 +293,11 @@ def run_command(server, command: str, step_id: int | None = None, policy: str = 
     started = time.monotonic()
     code = "error"
     try:
-        if server.connection_type == "local_docker":
+        if server.connection_type == "local_docker" and _host_side(server, command, blackbox):
+            _require_docker(server, need_container=False)
+            res = _run_local(["sh", "-c", _with_remote_timeout(command, timeout) if wrap else command],
+                             timeout + 5 if wrap else timeout)
+        elif server.connection_type == "local_docker":
             res = _docker_exec(server, command, timeout, wrap=wrap)
         else:
             client, _ = _ssh_connect(server, allow_pin=False)
@@ -301,6 +313,17 @@ def run_command(server, command: str, step_id: int | None = None, policy: str = 
                  server.connection_type, step_id, policy, code, (time.monotonic() - started) * 1000, command[:300])
 
 
+# `sh: 1: ss: not found` / `bash: ss: command not found`. The tool name must start with a letter or `_`:
+# a broken pipeline (`sh: 1: path | head -40: not found`) used to be read as the tool `-40`.
+_NOT_FOUND = re.compile(r"(?:^|[\s:/])([A-Za-z_][\w.+-]*): (?:command )?not found", re.I)
+
+
+def _missing_tool(stderr: str) -> str:
+    """Tool name the shell reports as not installed (dash, busybox sh, bash)."""
+    m = _NOT_FOUND.search(stderr or "")
+    return m.group(1) if m else ""
+
+
 def format_output(res: dict) -> str:
     """Text for the 'paste output' textarea."""
     parts = [res["stdout"].rstrip("\n")]
@@ -308,5 +331,14 @@ def format_output(res: dict) -> str:
         parts.append("[stderr]\n" + res["stderr"].rstrip("\n"))
     if res["truncated"]:
         parts.append(f"[output truncated at {MAX_OUT // 1024} KB]")
-    parts.append(f"[exit code: {res['exit_code'] if res['exit_code'] is not None else 'n/a'}]")
+    code = res["exit_code"]
+    if code == 1 and not (res["stdout"].strip() or res["stderr"].strip()):
+        # grep/find/diff exit 1 with no output = nothing matched: a valid answer, not a failure
+        parts.append("[exit code: 1 - no output: for grep/find/diff this means nothing matched, not a failure]")
+    else:
+        parts.append(f"[exit code: {code if code is not None else 'n/a'}]")
+    tool = _missing_tool(res["stderr"])
+    if tool:  # minimal containers: tell the AI/human what is missing instead of just exit 127
+        parts.append(f"[hint: '{tool}' is not installed here - use a tool that exists (`command -v x`) "
+                     f"or read /proc files; do not propose `{tool}` again]")
     return "\n".join(p for p in parts if p)

@@ -31,9 +31,13 @@ def pkg_versions(facts: list[ServerFact]) -> list[tuple[str, str]]:
     return out
 
 
-def facts_to_cves(db: Session, server_id: int, limit: int = MAX_CVES) -> list[str]:
-    """Look the observed products up on NVD, keep the worst / known-exploited CVEs and save them in `cves`."""
-    facts = db.scalars(select(ServerFact).where(ServerFact.server_id == server_id)).all()
+def facts_to_cves(db: Session, server_id: int, limit: int = MAX_CVES, since=None) -> list[str]:
+    """Look the observed products up on NVD, keep the worst / known-exploited CVEs and save them in `cves`.
+    `since` (= assessment.created_at for a BLACK BOX run) ignores facts from earlier triage/assessments."""
+    q = select(ServerFact).where(ServerFact.server_id == server_id)
+    if since is not None:
+        q = q.where(ServerFact.collected_at >= since)
+    facts = db.scalars(q).all()
     found: dict[str, dict] = {}
     for product, version in pkg_versions(facts)[:MAX_PRODUCTS]:
         try:
@@ -54,10 +58,12 @@ def facts_to_cves(db: Session, server_id: int, limit: int = MAX_CVES) -> list[st
 
 
 def extend(db: Session, a: Assessment, limit: int = MAX_CVES) -> list[str]:
-    """AUTO assessments only: append the discovered CVEs to the assessment (never more than `limit`)."""
+    """AUTO assessments only: append the discovered CVEs to the assessment (never more than `limit`).
+    A black box run only uses the facts IT recorded itself (created_at onwards): no grey-box knowledge from triage."""
     if not a.auto:
         return []
-    ids = facts_to_cves(db, a.server_id, limit)
+    since = a.created_at if (getattr(a, "attack_mode", None) or "whitebox") == "blackbox" else None
+    ids = facts_to_cves(db, a.server_id, limit, since=since)
     added = [i for i in ids if i not in (a.cve_ids or [])]
     if added:
         a.cve_ids = list(dict.fromkeys([*(a.cve_ids or []), *added]))[:limit]

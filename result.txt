@@ -1,0 +1,2012 @@
+[Dec23 05:57] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.238525] usb usb1: root hub lost power or was reset
+[  +0.000006] usb usb2: root hub lost power or was reset
+[  +0.002835] i915 0000:00:02.0: vgaarb: VGA decodes changed: olddecodes=io,decodes=io:owns=io+mem
+[  +0.004085] nvme nvme0: D3 entry latency set to 8 seconds
+[  +0.002144] iwlwifi 0000:03:00.0: RF_KILL bit toggled to enable radio.
+[  +0.011214] nouveau 0000:01:00.0: fifo: fault 01 [WRITE] at 00000000002ed000 engine 05 [BAR2] client 08 [HUB/HOST_CPU_NB] reason 02 [PTE] on channel -1 [007febf000 unknown]
+[  +0.000073] nvme nvme0: 8/0/0 default/read/poll queues
+[  +0.138900] usb 1-5: WARN: invalid context state for evaluate context command.
+[  +0.119739] usb 1-5: reset full-speed USB device number 2 using xhci_hcd
+[  +0.043477] ata3: SATA link up 6.0 Gbps (SStatus 133 SControl 300)
+[  +0.003019] sd 2:0:0:0: [sda] Starting disk
+[  +0.002705] ata3.00: configured for UDMA/133
+[  +0.207063] usb 1-6: reset high-speed USB device number 3 using xhci_hcd
+[  +0.144155] PM: hibernation: Basic memory bitmaps freed
+[  +0.000471] mei_hdcp 0000:00:16.0-b638ab7e-94e2-4ea2-a552-d1c54b627f04: bound 0000:00:02.0 (ops i915_hdcp_ops [i915])
+[  +0.001021] OOM killer enabled.
+[  +0.000006] Restarting tasks: Starting
+[  +0.000114] usb 1-7: USB disconnect, device number 32
+[  +0.001873] Restarting tasks: Done
+[  +0.000027] efivarfs: resyncing variable state
+[  +0.001369] Bluetooth: hci0: Bootloader revision 0.0 build 26 week 38 2015
+[  +0.000978] Bluetooth: hci0: Device revision is 16
+[  +0.000008] Bluetooth: hci0: Secure boot is enabled
+[  +0.000003] Bluetooth: hci0: OTP lock is enabled
+[  +0.000002] Bluetooth: hci0: API lock is enabled
+[  +0.000002] Bluetooth: hci0: Debug lock is disabled
+[  +0.000002] Bluetooth: hci0: Minimum firmware build 1 week 10 2014
+[  +0.007733] rtsx_usb_ms rtsx_usb_ms.2.auto: Runtime PM usage count underflow!
+[  +0.000872] Bluetooth: hci0: Found device firmware: intel/ibt-12-16.sfi
+[  +0.114121] efivarfs: finished resyncing variable state
+[  +0.000543] PM: hibernation: hibernation exit
+[  +0.018220] usb 1-7: new high-speed USB device number 34 using xhci_hcd
+[  +0.136529] usb 1-7: New USB device found, idVendor=0bda, idProduct=0129, bcdDevice=39.60
+[  +0.000010] usb 1-7: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[  +0.000004] usb 1-7: Product: USB2.0-CRW
+[  +0.000003] usb 1-7: Manufacturer: Generic
+[  +0.000004] usb 1-7: SerialNumber: 20100201396000000
+[  +0.014216] usb 1-8: USB disconnect, device number 33
+[  +0.141224] usb 1-8: new full-speed USB device number 35 using xhci_hcd
+[  +0.146081] usb 1-8: New USB device found, idVendor=04f3, idProduct=0c1a, bcdDevice= 1.42
+[  +0.000006] usb 1-8: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[  +0.000003] usb 1-8: Product: ELAN:Fingerprint
+[  +0.000002] usb 1-8: Manufacturer: ELAN
+[  +0.681929] tun0: deleting peer with id 1, reason 2
+[  +0.001696] wlan0: authenticate with 54:ec:2f:03:d5:28 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001320] wlan0: send auth to 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.012292] wlan0: authenticated
+[  +0.000696] wlan0: associate with 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.007565] wlan0: RX AssocResp from 54:ec:2f:03:d5:28 (capab=0x431 status=0 aid=4)
+[  +0.006445] wlan0: associated
+[  +0.259321] Bluetooth: hci0: Waiting for firmware download to complete
+[  +0.000086] Bluetooth: hci0: Firmware loaded in 1506173 usecs
+[  +0.000049] Bluetooth: hci0: Waiting for device to boot
+[  +0.012999] Bluetooth: hci0: Device booted in 12717 usecs
+[  +0.000500] Bluetooth: hci0: Found Intel DDC parameters: intel/ibt-12-16.ddc
+[  +0.003522] Bluetooth: hci0: Applying Intel DDC parameters completed
+[  +0.000996] Bluetooth: hci0: Firmware revision 0.1 build 19 week 44 2021
+[  +0.001986] Bluetooth: hci0: Reading supported features failed (-16)
+[  +0.000009] Bluetooth: hci0: Error reading debug features
+[  +0.000005] Bluetooth: hci0: HCI LE Coded PHY feature bit is set, but its usage is not supported.
+[Dec23 05:58] Bluetooth: MGMT ver 1.23
+[Dec23 07:08] wlan0: deauthenticating from 54:ec:2f:03:d5:28 by local choice (Reason: 3=DEAUTH_LEAVING)
+[  +0.370437] PM: hibernation: hibernation entry
+[  +0.036532] Filesystems sync: 0.017 seconds
+[  +0.000629] Freezing user space processes
+[  +0.001831] Freezing user space processes completed (elapsed 0.001 seconds)
+[  +0.000007] OOM killer disabled.
+[  +0.000162] PM: hibernation: Marking nosave pages: [mem 0x00000000-0x00000fff]
+[  +0.000005] PM: hibernation: Marking nosave pages: [mem 0x00058000-0x00058fff]
+[  +0.000003] PM: hibernation: Marking nosave pages: [mem 0x0009e000-0x000fffff]
+[  +0.000005] PM: hibernation: Marking nosave pages: [mem 0x7187f000-0x71880fff]
+[  +0.000003] PM: hibernation: Marking nosave pages: [mem 0x73a68000-0x74367fff]
+[  +0.000054] PM: hibernation: Marking nosave pages: [mem 0x7a207000-0x7a20cfff]
+[  +0.000002] PM: hibernation: Marking nosave pages: [mem 0x8a57e000-0x8cffdfff]
+[  +0.000246] PM: hibernation: Marking nosave pages: [mem 0x8cfff000-0xffffffff]
+[  +0.000278] PM: hibernation: Basic memory bitmaps created
+[  +0.005684] PM: hibernation: Preallocating image memory
+[  +1.568628] PM: hibernation: Allocated 1579044 pages for snapshot
+[  +0.000005] PM: hibernation: Allocated 6316176 kbytes in 1.56 seconds (4048.83 MB/s)
+[  +0.000003] Freezing remaining freezable tasks
+[  +0.001291] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[  +0.675968] printk: Suspending console(s) (use no_console_suspend to debug)
+[  +0.245035] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.127101] nouveau 0000:01:00.0: Enabling HDA controller
+[  +0.705714] ACPI: PM: Preparing to enter system sleep state S4
+[  +0.012828] ACPI: PM: Saving platform NVS memory
+[  +0.018470] Disabling non-boot CPUs ...
+[  +0.001456] smpboot: CPU 7 is now offline
+[  +0.002172] smpboot: CPU 6 is now offline
+[  +0.001988] smpboot: CPU 5 is now offline
+[  +0.002221] smpboot: CPU 4 is now offline
+[  +0.001880] smpboot: CPU 3 is now offline
+[  +0.001826] smpboot: CPU 2 is now offline
+[  +0.001843] smpboot: CPU 1 is now offline
+[  +0.278472] PM: hibernation: Normal pages needed: 1430519 + 1024, available pages: 2733667
+[  -0.276245] ACPI: PM: Restoring platform NVS memory
+[  +0.005495] Enabling non-boot CPUs ...
+[  +0.000037] smpboot: Booting Node 0 Processor 1 APIC 0x2
+[  +0.004126] CPU1 is up
+[  +0.000027] smpboot: Booting Node 0 Processor 2 APIC 0x4
+[  +0.000996] CPU2 is up
+[  +0.000027] smpboot: Booting Node 0 Processor 3 APIC 0x6
+[  +0.000999] CPU3 is up
+[  +0.000022] smpboot: Booting Node 0 Processor 4 APIC 0x1
+[  +0.001129] CPU4 is up
+[  +0.000023] smpboot: Booting Node 0 Processor 5 APIC 0x3
+[  +0.001150] CPU5 is up
+[  +0.000026] smpboot: Booting Node 0 Processor 6 APIC 0x5
+[  +0.001070] CPU6 is up
+[  +0.000022] smpboot: Booting Node 0 Processor 7 APIC 0x7
+[  +0.001105] CPU7 is up
+[  +0.012159] ACPI: PM: Waking up from system sleep state S4
+[  +0.004590] pcieport 0000:00:1c.4: Intel SPT PCH root port ACS workaround enabled
+[  +0.000033] pcieport 0000:00:1c.7: Intel SPT PCH root port ACS workaround enabled
+[  +0.000124] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.228941] usb usb1: root hub lost power or was reset
+[  +0.000004] usb usb2: root hub lost power or was reset
+[  +0.002850] i915 0000:00:02.0: vgaarb: VGA decodes changed: olddecodes=io,decodes=io:owns=io+mem
+[  +0.003872] nvme nvme0: D3 entry latency set to 8 seconds
+[  +0.013094] nvme nvme0: 8/0/0 default/read/poll queues
+[  +0.002545] nouveau 0000:01:00.0: fifo: fault 01 [WRITE] at 00000000002ed000 engine 05 [BAR2] client 08 [HUB/HOST_CPU_NB] reason 02 [PTE] on channel -1 [007febf000 unknown]
+[  +0.133579] usb 1-5: WARN: invalid context state for evaluate context command.
+[  +0.119965] usb 1-5: reset full-speed USB device number 2 using xhci_hcd
+[  +0.042949] ata3: SATA link up 6.0 Gbps (SStatus 133 SControl 300)
+[  +0.002716] sd 2:0:0:0: [sda] Starting disk
+[  +0.002018] ata3.00: configured for UDMA/133
+[  +0.208615] usb 1-6: reset high-speed USB device number 3 using xhci_hcd
+[  +0.144339] PM: hibernation: Basic memory bitmaps freed
+[  +0.000400] mei_hdcp 0000:00:16.0-b638ab7e-94e2-4ea2-a552-d1c54b627f04: bound 0000:00:02.0 (ops i915_hdcp_ops [i915])
+[  +0.001083] OOM killer enabled.
+[  +0.000006] Restarting tasks: Starting
+[  +0.000157] usb 1-7: USB disconnect, device number 34
+[  +0.001921] Restarting tasks: Done
+[  +0.000028] efivarfs: resyncing variable state
+[  +0.001159] Bluetooth: hci0: Bootloader revision 0.0 build 26 week 38 2015
+[  +0.000923] Bluetooth: hci0: Device revision is 16
+[  +0.000007] Bluetooth: hci0: Secure boot is enabled
+[  +0.000003] Bluetooth: hci0: OTP lock is enabled
+[  +0.000002] Bluetooth: hci0: API lock is enabled
+[  +0.000002] Bluetooth: hci0: Debug lock is disabled
+[  +0.000002] Bluetooth: hci0: Minimum firmware build 1 week 10 2014
+[  +0.006305] Bluetooth: hci0: Found device firmware: intel/ibt-12-16.sfi
+[  +0.001590] rtsx_usb_ms rtsx_usb_ms.2.auto: Runtime PM usage count underflow!
+[  +0.096494] efivarfs: finished resyncing variable state
+[  +0.000394] PM: hibernation: hibernation exit
+[  +0.056761] usb 1-7: new high-speed USB device number 36 using xhci_hcd
+[  +0.143606] usb 1-7: New USB device found, idVendor=0bda, idProduct=0129, bcdDevice=39.60
+[  +0.000009] usb 1-7: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[  +0.000004] usb 1-7: Product: USB2.0-CRW
+[  +0.000002] usb 1-7: Manufacturer: Generic
+[  +0.000003] usb 1-7: SerialNumber: 20100201396000000
+[  +0.004385] usb 1-8: USB disconnect, device number 35
+[  +0.123929] usb 1-8: new full-speed USB device number 37 using xhci_hcd
+[  +0.138094] usb 1-8: New USB device found, idVendor=04f3, idProduct=0c1a, bcdDevice= 1.42
+[  +0.000008] usb 1-8: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[  +0.000003] usb 1-8: Product: ELAN:Fingerprint
+[  +0.000003] usb 1-8: Manufacturer: ELAN
+[  +0.635090] wlan0: authenticate with c0:c9:e3:73:08:76 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001329] wlan0: send auth to c0:c9:e3:73:08:76 (try 1/3)
+[  +0.034347] wlan0: authenticated
+[  +0.003129] wlan0: associate with c0:c9:e3:73:08:76 (try 1/3)
+[  +0.103987] wlan0: associate with c0:c9:e3:73:08:76 (try 2/3)
+[  +0.003190] wlan0: RX AssocResp from c0:c9:e3:73:08:76 (capab=0x1431 status=0 aid=2)
+[  +0.019298] wlan0: associated
+[  +0.159931] wlan0: Limiting TX power to 20 (20 - 0) dBm as advertised by c0:c9:e3:73:08:76
+[  +0.009189] Bluetooth: hci0: Waiting for firmware download to complete
+[  +0.000686] Bluetooth: hci0: Firmware loaded in 1499471 usecs
+[  +0.000020] Bluetooth: hci0: Waiting for device to boot
+[  +0.012026] Bluetooth: hci0: Device booted in 11759 usecs
+[  +0.000008] Bluetooth: hci0: Found Intel DDC parameters: intel/ibt-12-16.ddc
+[  +0.004023] Bluetooth: hci0: Applying Intel DDC parameters completed
+[  +0.000971] Bluetooth: hci0: Firmware revision 0.1 build 19 week 44 2021
+[  +0.001990] Bluetooth: hci0: Reading supported features failed (-16)
+[  +0.000005] Bluetooth: hci0: Error reading debug features
+[  +0.000005] Bluetooth: hci0: HCI LE Coded PHY feature bit is set, but its usage is not supported.
+[  +0.074500] Bluetooth: MGMT ver 1.23
+[  +1.302207] tun0: deleting peer with id 10, reason 2
+[  +0.520881] wlan0: disassociated from c0:c9:e3:73:08:76 (Reason: 2=PREV_AUTH_NOT_VALID)
+[  +0.232206] wlan0: authenticate with 50:d4:f7:84:3a:c6 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001517] wlan0: send auth to 50:d4:f7:84:3a:c6 (try 1/3)
+[  +0.009198] wlan0: authenticated
+[  +0.004199] wlan0: associate with 50:d4:f7:84:3a:c6 (try 1/3)
+[  +0.072589] wlan0: RX AssocResp from 50:d4:f7:84:3a:c6 (capab=0x1431 status=0 aid=1)
+[  +0.023219] wlan0: associated
+[  +0.034026] wlan0: Limiting TX power to 30 (30 - 0) dBm as advertised by 50:d4:f7:84:3a:c6
+[  +7.705877] wlan0: deauthenticating from 50:d4:f7:84:3a:c6 by local choice (Reason: 3=DEAUTH_LEAVING)
+[  +0.357878] PM: hibernation: hibernation entry
+[  +0.071666] Filesystems sync: 0.057 seconds
+[  +0.001066] Freezing user space processes
+[  +0.001882] Freezing user space processes completed (elapsed 0.001 seconds)
+[  +0.000008] OOM killer disabled.
+[  +0.000181] PM: hibernation: Marking nosave pages: [mem 0x00000000-0x00000fff]
+[  +0.000006] PM: hibernation: Marking nosave pages: [mem 0x00058000-0x00058fff]
+[  +0.000003] PM: hibernation: Marking nosave pages: [mem 0x0009e000-0x000fffff]
+[  +0.000005] PM: hibernation: Marking nosave pages: [mem 0x7187f000-0x71880fff]
+[  +0.000003] PM: hibernation: Marking nosave pages: [mem 0x73a68000-0x74367fff]
+[  +0.000058] PM: hibernation: Marking nosave pages: [mem 0x7a207000-0x7a20cfff]
+[  +0.000002] PM: hibernation: Marking nosave pages: [mem 0x8a57e000-0x8cffdfff]
+[  +0.000261] PM: hibernation: Marking nosave pages: [mem 0x8cfff000-0xffffffff]
+[  +0.000357] PM: hibernation: Basic memory bitmaps created
+[  +0.006457] PM: hibernation: Preallocating image memory
+[  +0.785021] PM: hibernation: Allocated 1545506 pages for snapshot
+[  +0.000005] PM: hibernation: Allocated 6182024 kbytes in 0.78 seconds (7925.67 MB/s)
+[  +0.000003] Freezing remaining freezable tasks
+[  +0.001409] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[  +1.418496] printk: Suspending console(s) (use no_console_suspend to debug)
+[  +0.241634] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.126432] nouveau 0000:01:00.0: Enabling HDA controller
+[  +0.707584] ACPI: PM: Preparing to enter system sleep state S4
+[  +0.013039] ACPI: PM: Saving platform NVS memory
+[  +0.018466] Disabling non-boot CPUs ...
+[  +0.001518] smpboot: CPU 7 is now offline
+[  +0.002278] smpboot: CPU 6 is now offline
+[  +0.001934] smpboot: CPU 5 is now offline
+[  +0.002087] smpboot: CPU 4 is now offline
+[  +0.002118] smpboot: CPU 3 is now offline
+[  +0.001671] smpboot: CPU 2 is now offline
+[  +0.001877] smpboot: CPU 1 is now offline
+[  +0.296453] PM: hibernation: Normal pages needed: 1359104 + 1024, available pages: 2805090
+[  -0.294175] ACPI: PM: Restoring platform NVS memory
+[  +0.005565] Enabling non-boot CPUs ...
+[  +0.000038] smpboot: Booting Node 0 Processor 1 APIC 0x2
+[  +0.001113] CPU1 is up
+[  +0.000028] smpboot: Booting Node 0 Processor 2 APIC 0x4
+[  +0.001146] CPU2 is up
+[  +0.000023] smpboot: Booting Node 0 Processor 3 APIC 0x6
+[  +0.001078] CPU3 is up
+[  +0.000023] smpboot: Booting Node 0 Processor 4 APIC 0x1
+[  +0.001303] CPU4 is up
+[  +0.000025] smpboot: Booting Node 0 Processor 5 APIC 0x3
+[  +0.001060] CPU5 is up
+[  +0.000020] smpboot: Booting Node 0 Processor 6 APIC 0x5
+[  +0.001085] CPU6 is up
+[  +0.000021] smpboot: Booting Node 0 Processor 7 APIC 0x7
+[  +0.001129] CPU7 is up
+[  +0.012100] ACPI: PM: Waking up from system sleep state S4
+[  +0.004426] pcieport 0000:00:1c.4: Intel SPT PCH root port ACS workaround enabled
+[  +0.000207] pcieport 0000:00:1c.7: Intel SPT PCH root port ACS workaround enabled
+[  +0.000043] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.217308] usb usb1: root hub lost power or was reset
+[  +0.000006] usb usb2: root hub lost power or was reset
+[  +0.003383] i915 0000:00:02.0: vgaarb: VGA decodes changed: olddecodes=io,decodes=io:owns=io+mem
+[  +0.003687] nvme nvme0: D3 entry latency set to 8 seconds
+[  +0.002752] iwlwifi 0000:03:00.0: RF_KILL bit toggled to enable radio.
+[  +0.009700] nvme nvme0: 8/0/0 default/read/poll queues
+[  +0.003796] nouveau 0000:01:00.0: fifo: fault 01 [WRITE] at 00000000002ed000 engine 05 [BAR2] client 08 [HUB/HOST_CPU_NB] reason 02 [PTE] on channel -1 [007febf000 unknown]
+[  +0.256679] usb 1-6: reset high-speed USB device number 3 using xhci_hcd
+[  +0.039831] ata3: SATA link up 6.0 Gbps (SStatus 133 SControl 300)
+[  +0.003532] sd 2:0:0:0: [sda] Starting disk
+[  +0.002872] ata3.00: configured for UDMA/133
+[  +0.091178] usb 1-5: WARN: invalid context state for evaluate context command.
+[  +0.119040] usb 1-5: reset full-speed USB device number 2 using xhci_hcd
+[  +0.142424] PM: hibernation: Basic memory bitmaps freed
+[  +0.000560] mei_hdcp 0000:00:16.0-b638ab7e-94e2-4ea2-a552-d1c54b627f04: bound 0000:00:02.0 (ops i915_hdcp_ops [i915])
+[  +0.001106] OOM killer enabled.
+[  +0.000009] Restarting tasks: Starting
+[  +0.000131] usb 1-7: USB disconnect, device number 36
+[  +0.002006] Restarting tasks: Done
+[  +0.000008] efivarfs: resyncing variable state
+[  +0.002254] Bluetooth: hci0: Bootloader revision 0.0 build 26 week 38 2015
+[  +0.000676] Bluetooth: hci0: Device revision is 16
+[  +0.000008] Bluetooth: hci0: Secure boot is enabled
+[  +0.000003] Bluetooth: hci0: OTP lock is enabled
+[  +0.000003] Bluetooth: hci0: API lock is enabled
+[  +0.000003] Bluetooth: hci0: Debug lock is disabled
+[  +0.000002] Bluetooth: hci0: Minimum firmware build 1 week 10 2014
+[  +0.005170] Bluetooth: hci0: Found device firmware: intel/ibt-12-16.sfi
+[  +0.001961] rtsx_usb_ms rtsx_usb_ms.2.auto: Runtime PM usage count underflow!
+[  +0.109289] efivarfs: finished resyncing variable state
+[  +0.000507] PM: hibernation: hibernation exit
+[  +0.021326] usb 1-7: new high-speed USB device number 38 using xhci_hcd
+[  +0.136868] usb 1-7: New USB device found, idVendor=0bda, idProduct=0129, bcdDevice=39.60
+[  +0.000008] usb 1-7: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[  +0.000004] usb 1-7: Product: USB2.0-CRW
+[  +0.000003] usb 1-7: Manufacturer: Generic
+[  +0.000002] usb 1-7: SerialNumber: 20100201396000000
+[  +0.011496] usb 1-8: USB disconnect, device number 37
+[  +0.119586] usb 1-8: new full-speed USB device number 39 using xhci_hcd
+[  +0.138191] usb 1-8: New USB device found, idVendor=04f3, idProduct=0c1a, bcdDevice= 1.42
+[  +0.000008] usb 1-8: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[  +0.000003] usb 1-8: Product: ELAN:Fingerprint
+[  +0.000003] usb 1-8: Manufacturer: ELAN
+[  +0.687562] wlan0: authenticate with 54:ec:2f:03:d5:28 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001336] wlan0: send auth to 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.013989] wlan0: authenticated
+[  +0.002955] wlan0: associate with 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.010074] wlan0: RX AssocResp from 54:ec:2f:03:d5:28 (capab=0x431 status=0 aid=5)
+[  +0.003671] wlan0: associated
+[  +0.312069] Bluetooth: hci0: Waiting for firmware download to complete
+[  +0.000017] Bluetooth: hci0: Firmware loaded in 1534109 usecs
+[  +0.000261] Bluetooth: hci0: Waiting for device to boot
+[  +0.012696] Bluetooth: hci0: Device booted in 12560 usecs
+[  +0.000425] Bluetooth: hci0: Found Intel DDC parameters: intel/ibt-12-16.ddc
+[  +0.003651] Bluetooth: hci0: Applying Intel DDC parameters completed
+[  +0.000950] Bluetooth: hci0: Firmware revision 0.1 build 19 week 44 2021
+[  +0.002041] Bluetooth: hci0: Reading supported features failed (-16)
+[  +0.000018] Bluetooth: hci0: Error reading debug features
+[  +0.000015] Bluetooth: hci0: HCI LE Coded PHY feature bit is set, but its usage is not supported.
+[  +0.076634] Bluetooth: MGMT ver 1.23
+[  +0.901992] tun0: deleting peer with id 475, reason 2
+[Dec23 07:14] systemd-sslh-generator: Configuration directory '/etc/sslh/' does not exist! No units generated.
+[  +1.035984] systemd-sslh-generator: Configuration directory '/etc/sslh/' does not exist! No units generated.
+[  +0.552118] systemd-sslh-generator: Configuration directory '/etc/sslh/' does not exist! No units generated.
+[  +0.662485] audit: type=1400 audit(1797911682.600:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=2070889 comm="apparmor_parser"
+[  +0.101489] evm: overlay not supported
+[  +0.069766] Initializing XFRM netlink socket
+[  +0.405887] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[ +14.099867] systemd-sslh-generator: Configuration directory '/etc/sslh/' does not exist! No units generated.
+[Dec23 07:24] docker0: port 1(veth5ab3163) entered blocking state
+[  +0.000012] docker0: port 1(veth5ab3163) entered disabled state
+[  +0.000016] veth5ab3163: entered allmulticast mode
+[  +0.000124] veth5ab3163: entered promiscuous mode
+[  +0.198927] eth0: renamed from veth8c785c5
+[  +0.000485] docker0: port 1(veth5ab3163) entered blocking state
+[  +0.000005] docker0: port 1(veth5ab3163) entered forwarding state
+[  +4.422116] docker0: port 2(veth2c3dbb6) entered blocking state
+[  +0.000022] docker0: port 2(veth2c3dbb6) entered disabled state
+[  +0.000045] veth2c3dbb6: entered allmulticast mode
+[  +0.000581] veth2c3dbb6: entered promiscuous mode
+[  +0.137742] eth0: renamed from veth92493e6
+[  +0.001780] docker0: port 2(veth2c3dbb6) entered blocking state
+[  +0.000018] docker0: port 2(veth2c3dbb6) entered forwarding state
+[Dec23 07:25] docker0: port 1(veth5ab3163) entered disabled state
+[  +0.000067] veth8c785c5: renamed from eth0
+[  +0.132582] docker0: port 1(veth5ab3163) entered disabled state
+[  +0.000701] veth5ab3163 (unregistering): left allmulticast mode
+[  +0.000009] veth5ab3163 (unregistering): left promiscuous mode
+[  +0.000005] docker0: port 1(veth5ab3163) entered disabled state
+[  +6.915189] docker0: port 1(veth31bc674) entered blocking state
+[  +0.000019] docker0: port 1(veth31bc674) entered disabled state
+[  +0.000035] veth31bc674: entered allmulticast mode
+[  +0.000354] veth31bc674: entered promiscuous mode
+[  +0.152290] eth0: renamed from veth04118cb
+[  +0.002431] docker0: port 1(veth31bc674) entered blocking state
+[  +0.000018] docker0: port 1(veth31bc674) entered forwarding state
+[  +6.944156] docker0: port 2(veth2c3dbb6) entered disabled state
+[  +0.000071] veth92493e6: renamed from eth0
+[  +0.144146] docker0: port 2(veth2c3dbb6) entered disabled state
+[  +0.000342] veth2c3dbb6 (unregistering): left allmulticast mode
+[  +0.000005] veth2c3dbb6 (unregistering): left promiscuous mode
+[  +0.000003] docker0: port 2(veth2c3dbb6) entered disabled state
+[ +30.298006] docker0: port 1(veth31bc674) entered disabled state
+[  +0.000057] veth04118cb: renamed from eth0
+[  +0.113350] docker0: port 1(veth31bc674) entered disabled state
+[  +0.000424] veth31bc674 (unregistering): left allmulticast mode
+[  +0.000007] veth31bc674 (unregistering): left promiscuous mode
+[  +0.000004] docker0: port 1(veth31bc674) entered disabled state
+[  +2.808613] br-fbe0ee618d9c: port 1(vetha800f47) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(vetha800f47) entered disabled state
+[  +0.000008] vetha800f47: entered allmulticast mode
+[  +0.000048] vetha800f47: entered promiscuous mode
+[  +0.054999] eth0: renamed from vethcae2769
+[  +0.000439] br-fbe0ee618d9c: port 1(vetha800f47) entered blocking state
+[  +0.000004] br-fbe0ee618d9c: port 1(vetha800f47) entered forwarding state
+[  +5.793399] br-fbe0ee618d9c: port 2(vethc1be75b) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(vethc1be75b) entered disabled state
+[  +0.000009] vethc1be75b: entered allmulticast mode
+[  +0.000127] vethc1be75b: entered promiscuous mode
+[  +0.042979] eth0: renamed from veth95df367
+[  +0.000472] br-fbe0ee618d9c: port 2(vethc1be75b) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 2(vethc1be75b) entered forwarding state
+[Dec23 07:42] systemd-journald[366]: Time jumped backwards, rotating.
+[Dec23 07:49] br-fbe0ee618d9c: port 1(vetha800f47) entered disabled state
+[  +0.000221] vethcae2769: renamed from eth0
+[  +0.083610] br-fbe0ee618d9c: port 1(vetha800f47) entered disabled state
+[  +0.001161] vetha800f47 (unregistering): left allmulticast mode
+[  +0.000018] vetha800f47 (unregistering): left promiscuous mode
+[  +0.000012] br-fbe0ee618d9c: port 1(vetha800f47) entered disabled state
+[  +0.354254] br-fbe0ee618d9c: port 1(veth9ff503b) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth9ff503b) entered disabled state
+[  +0.000008] veth9ff503b: entered allmulticast mode
+[  +0.000054] veth9ff503b: entered promiscuous mode
+[  +0.039496] eth0: renamed from veth48b1d39
+[  +0.000456] br-fbe0ee618d9c: port 1(veth9ff503b) entered blocking state
+[  +0.000004] br-fbe0ee618d9c: port 1(veth9ff503b) entered forwarding state
+[Dec23 08:06] docker0: port 1(veth89ef94b) entered blocking state
+[  +0.000007] docker0: port 1(veth89ef94b) entered disabled state
+[  +0.000009] veth89ef94b: entered allmulticast mode
+[  +0.000065] veth89ef94b: entered promiscuous mode
+[  +0.027913] eth0: renamed from veth229a076
+[  +0.000663] docker0: port 1(veth89ef94b) entered blocking state
+[  +0.000008] docker0: port 1(veth89ef94b) entered forwarding state
+[  +1.011723] docker0: port 1(veth89ef94b) entered disabled state
+[  +0.001750] veth89ef94b (unregistering): left allmulticast mode
+[  +0.000017] veth89ef94b (unregistering): left promiscuous mode
+[  +0.000011] docker0: port 1(veth89ef94b) entered disabled state
+[Dec23 08:07] docker0: port 1(veth6fefc9b) entered blocking state
+[  +0.000005] docker0: port 1(veth6fefc9b) entered disabled state
+[  +0.000007] veth6fefc9b: entered allmulticast mode
+[  +0.000059] veth6fefc9b: entered promiscuous mode
+[  +0.030032] eth0: renamed from vethbced4f7
+[  +0.003207] docker0: port 1(veth6fefc9b) entered blocking state
+[  +0.000021] docker0: port 1(veth6fefc9b) entered forwarding state
+[Dec23 08:17] wlan0: AP 54:ec:2f:03:d5:28 appears to change mode (expected HT, found legacy) in beacon, disconnect
+[  +0.983285] wlan0: authenticate with 54:ec:2f:03:d5:28 (local address=d4:6d:6d:ea:4f:98)
+[  +0.002000] wlan0: send auth to 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.008986] wlan0: authenticated
+[  +0.001568] wlan0: associate with 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.005556] wlan0: RX AssocResp from 54:ec:2f:03:d5:28 (capab=0x431 status=0 aid=5)
+[  +0.005000] wlan0: associated
+[Dec23 09:35] br-fbe0ee618d9c: port 1(veth9ff503b) entered disabled state
+[  +0.000224] veth48b1d39: renamed from eth0
+[  +0.063512] br-fbe0ee618d9c: port 1(veth9ff503b) entered disabled state
+[  +0.000366] veth9ff503b (unregistering): left allmulticast mode
+[  +0.000006] veth9ff503b (unregistering): left promiscuous mode
+[  +0.000004] br-fbe0ee618d9c: port 1(veth9ff503b) entered disabled state
+[  +0.322840] br-fbe0ee618d9c: port 1(veth0fb9dd0) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 1(veth0fb9dd0) entered disabled state
+[  +0.000023] veth0fb9dd0: entered allmulticast mode
+[  +0.000087] veth0fb9dd0: entered promiscuous mode
+[  +0.039348] eth0: renamed from veth549bc84
+[  +0.000438] br-fbe0ee618d9c: port 1(veth0fb9dd0) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth0fb9dd0) entered forwarding state
+[Dec23 09:38] docker0: port 2(vetha27ce23) entered blocking state
+[  +0.000022] docker0: port 2(vetha27ce23) entered disabled state
+[  +0.000039] vetha27ce23: entered allmulticast mode
+[  +0.000306] vetha27ce23: entered promiscuous mode
+[  +0.184193] eth0: renamed from vethb889d3d
+[  +0.001924] docker0: port 2(vetha27ce23) entered blocking state
+[  +0.000018] docker0: port 2(vetha27ce23) entered forwarding state
+[ +19.497500] docker0: port 3(veth676b88d) entered blocking state
+[  +0.000004] docker0: port 3(veth676b88d) entered disabled state
+[  +0.000011] veth676b88d: entered allmulticast mode
+[  +0.000071] veth676b88d: entered promiscuous mode
+[  +0.175374] eth0: renamed from veth0ac041a
+[  +0.000523] docker0: port 3(veth676b88d) entered blocking state
+[  +0.000006] docker0: port 3(veth676b88d) entered forwarding state
+[Dec23 09:39] docker0: port 2(vetha27ce23) entered disabled state
+[  +0.000057] vethb889d3d: renamed from eth0
+[  +0.147969] docker0: port 2(vetha27ce23) entered disabled state
+[  +0.000474] vetha27ce23 (unregistering): left allmulticast mode
+[  +0.000005] vetha27ce23 (unregistering): left promiscuous mode
+[  +0.000003] docker0: port 2(vetha27ce23) entered disabled state
+[  +4.822578] docker0: port 3(veth676b88d) entered disabled state
+[  +0.000072] veth0ac041a: renamed from eth0
+[  +0.120958] docker0: port 3(veth676b88d) entered disabled state
+[  +0.000528] veth676b88d (unregistering): left allmulticast mode
+[  +0.000007] veth676b88d (unregistering): left promiscuous mode
+[  +0.000005] docker0: port 3(veth676b88d) entered disabled state
+[  +2.407842] br-fbe0ee618d9c: port 1(veth0fb9dd0) entered disabled state
+[  +0.000192] veth549bc84: renamed from eth0
+[  +0.084698] br-fbe0ee618d9c: port 1(veth0fb9dd0) entered disabled state
+[  +0.001063] veth0fb9dd0 (unregistering): left allmulticast mode
+[  +0.000017] veth0fb9dd0 (unregistering): left promiscuous mode
+[  +0.000010] br-fbe0ee618d9c: port 1(veth0fb9dd0) entered disabled state
+[  +0.454029] br-fbe0ee618d9c: port 2(vethc1be75b) entered disabled state
+[  +0.000073] veth95df367: renamed from eth0
+[  +0.067433] br-fbe0ee618d9c: port 2(vethc1be75b) entered disabled state
+[  +0.000406] vethc1be75b (unregistering): left allmulticast mode
+[  +0.000006] vethc1be75b (unregistering): left promiscuous mode
+[  +0.000003] br-fbe0ee618d9c: port 2(vethc1be75b) entered disabled state
+[  +0.352684] br-fbe0ee618d9c: port 1(vethb32dde0) entered blocking state
+[  +0.000004] br-fbe0ee618d9c: port 1(vethb32dde0) entered disabled state
+[  +0.000008] vethb32dde0: entered allmulticast mode
+[  +0.000050] vethb32dde0: entered promiscuous mode
+[  +0.037544] eth0: renamed from veth0f1b470
+[  +0.000758] br-fbe0ee618d9c: port 1(vethb32dde0) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(vethb32dde0) entered forwarding state
+[  +5.903132] br-fbe0ee618d9c: port 2(vethdc218dd) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(vethdc218dd) entered disabled state
+[  +0.000010] vethdc218dd: entered allmulticast mode
+[  +0.000083] vethdc218dd: entered promiscuous mode
+[  +0.038731] eth0: renamed from vethce79923
+[  +0.000513] br-fbe0ee618d9c: port 2(vethdc218dd) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(vethdc218dd) entered forwarding state
+[Dec23 10:17] docker0: port 2(vethb69f3e7) entered blocking state
+[  +0.000022] docker0: port 2(vethb69f3e7) entered disabled state
+[  +0.000052] vethb69f3e7: entered allmulticast mode
+[  +0.000495] vethb69f3e7: entered promiscuous mode
+[  +0.242412] eth0: renamed from vethb373ff5
+[  +0.000771] docker0: port 2(vethb69f3e7) entered blocking state
+[  +0.000009] docker0: port 2(vethb69f3e7) entered forwarding state
+[ +38.772777] docker0: port 2(vethb69f3e7) entered disabled state
+[  +0.000230] vethb373ff5: renamed from eth0
+[  +0.143028] docker0: port 2(vethb69f3e7) entered disabled state
+[  +0.001202] vethb69f3e7 (unregistering): left allmulticast mode
+[  +0.000023] vethb69f3e7 (unregistering): left promiscuous mode
+[  +0.000018] docker0: port 2(vethb69f3e7) entered disabled state
+[  +3.017281] br-fbe0ee618d9c: port 1(vethb32dde0) entered disabled state
+[  +0.000174] veth0f1b470: renamed from eth0
+[  +0.097579] br-fbe0ee618d9c: port 1(vethb32dde0) entered disabled state
+[  +0.001516] vethb32dde0 (unregistering): left allmulticast mode
+[  +0.000017] vethb32dde0 (unregistering): left promiscuous mode
+[  +0.000015] br-fbe0ee618d9c: port 1(vethb32dde0) entered disabled state
+[  +0.491879] br-fbe0ee618d9c: port 2(vethdc218dd) entered disabled state
+[  +0.000158] vethce79923: renamed from eth0
+[  +0.077813] br-fbe0ee618d9c: port 2(vethdc218dd) entered disabled state
+[  +0.001162] vethdc218dd (unregistering): left allmulticast mode
+[  +0.000021] vethdc218dd (unregistering): left promiscuous mode
+[  +0.000010] br-fbe0ee618d9c: port 2(vethdc218dd) entered disabled state
+[  +0.255425] br-fbe0ee618d9c: port 1(veth39e7d98) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth39e7d98) entered disabled state
+[  +0.000010] veth39e7d98: entered allmulticast mode
+[  +0.000062] veth39e7d98: entered promiscuous mode
+[  +0.040862] eth0: renamed from veth4ad9681
+[  +0.000467] br-fbe0ee618d9c: port 1(veth39e7d98) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth39e7d98) entered forwarding state
+[  +5.739511] br-fbe0ee618d9c: port 2(vethc8cabf8) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 2(vethc8cabf8) entered disabled state
+[  +0.000009] vethc8cabf8: entered allmulticast mode
+[  +0.000055] vethc8cabf8: entered promiscuous mode
+[  +0.039327] eth0: renamed from vethcf54955
+[  +0.000458] br-fbe0ee618d9c: port 2(vethc8cabf8) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(vethc8cabf8) entered forwarding state
+[Dec23 10:26] docker0: port 2(veth9ce16f3) entered blocking state
+[  +0.000024] docker0: port 2(veth9ce16f3) entered disabled state
+[  +0.000044] veth9ce16f3: entered allmulticast mode
+[  +0.000488] veth9ce16f3: entered promiscuous mode
+[  +0.152315] eth0: renamed from vethc1eebda
+[  +0.000958] docker0: port 2(veth9ce16f3) entered blocking state
+[  +0.000010] docker0: port 2(veth9ce16f3) entered forwarding state
+[Dec23 10:27] docker0: port 2(veth9ce16f3) entered disabled state
+[  +0.000124] vethc1eebda: renamed from eth0
+[  +0.106985] docker0: port 2(veth9ce16f3) entered disabled state
+[  +0.000466] veth9ce16f3 (unregistering): left allmulticast mode
+[  +0.000006] veth9ce16f3 (unregistering): left promiscuous mode
+[  +0.000004] docker0: port 2(veth9ce16f3) entered disabled state
+[  +2.927983] br-fbe0ee618d9c: port 1(veth39e7d98) entered disabled state
+[  +0.000704] veth4ad9681: renamed from eth0
+[  +0.079754] br-fbe0ee618d9c: port 1(veth39e7d98) entered disabled state
+[  +0.001378] veth39e7d98 (unregistering): left allmulticast mode
+[  +0.000020] veth39e7d98 (unregistering): left promiscuous mode
+[  +0.000017] br-fbe0ee618d9c: port 1(veth39e7d98) entered disabled state
+[  +0.513259] br-fbe0ee618d9c: port 2(vethc8cabf8) entered disabled state
+[  +0.000189] vethcf54955: renamed from eth0
+[  +0.069029] br-fbe0ee618d9c: port 2(vethc8cabf8) entered disabled state
+[  +0.001070] vethc8cabf8 (unregistering): left allmulticast mode
+[  +0.000017] vethc8cabf8 (unregistering): left promiscuous mode
+[  +0.000012] br-fbe0ee618d9c: port 2(vethc8cabf8) entered disabled state
+[  +0.355361] br-fbe0ee618d9c: port 1(veth87bb005) entered blocking state
+[  +0.000004] br-fbe0ee618d9c: port 1(veth87bb005) entered disabled state
+[  +0.000007] veth87bb005: entered allmulticast mode
+[  +0.000048] veth87bb005: entered promiscuous mode
+[  +0.061112] eth0: renamed from vethdd6bec6
+[  +0.000962] br-fbe0ee618d9c: port 1(veth87bb005) entered blocking state
+[  +0.000010] br-fbe0ee618d9c: port 1(veth87bb005) entered forwarding state
+[  +5.754488] br-fbe0ee618d9c: port 2(veth4da320f) entered blocking state
+[  +0.000008] br-fbe0ee618d9c: port 2(veth4da320f) entered disabled state
+[  +0.000011] veth4da320f: entered allmulticast mode
+[  +0.000094] veth4da320f: entered promiscuous mode
+[  +0.040202] eth0: renamed from veth6117ce6
+[  +0.001213] br-fbe0ee618d9c: port 2(veth4da320f) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(veth4da320f) entered forwarding state
+[Dec23 11:04] docker0: port 2(vethb501fa0) entered blocking state
+[  +0.000026] docker0: port 2(vethb501fa0) entered disabled state
+[  +0.000051] vethb501fa0: entered allmulticast mode
+[  +0.000326] vethb501fa0: entered promiscuous mode
+[  +0.272027] eth0: renamed from vetha1f8a13
+[  +0.000968] docker0: port 2(vethb501fa0) entered blocking state
+[  +0.000010] docker0: port 2(vethb501fa0) entered forwarding state
+[ +37.970351] docker0: port 2(vethb501fa0) entered disabled state
+[  +0.000186] vetha1f8a13: renamed from eth0
+[  +0.173839] docker0: port 2(vethb501fa0) entered disabled state
+[  +0.003394] vethb501fa0 (unregistering): left allmulticast mode
+[  +0.000020] vethb501fa0 (unregistering): left promiscuous mode
+[  +0.000026] docker0: port 2(vethb501fa0) entered disabled state
+[Dec23 11:05] br-fbe0ee618d9c: port 1(veth87bb005) entered disabled state
+[  +0.000854] vethdd6bec6: renamed from eth0
+[  +0.100409] br-fbe0ee618d9c: port 1(veth87bb005) entered disabled state
+[  +0.001254] veth87bb005 (unregistering): left allmulticast mode
+[  +0.000021] veth87bb005 (unregistering): left promiscuous mode
+[  +0.000014] br-fbe0ee618d9c: port 1(veth87bb005) entered disabled state
+[  +0.501112] br-fbe0ee618d9c: port 2(veth4da320f) entered disabled state
+[  +0.000210] veth6117ce6: renamed from eth0
+[  +0.093311] br-fbe0ee618d9c: port 2(veth4da320f) entered disabled state
+[  +0.001000] veth4da320f (unregistering): left allmulticast mode
+[  +0.000015] veth4da320f (unregistering): left promiscuous mode
+[  +0.000010] br-fbe0ee618d9c: port 2(veth4da320f) entered disabled state
+[  +0.373814] br-fbe0ee618d9c: port 1(vethc3d4906) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(vethc3d4906) entered disabled state
+[  +0.000009] vethc3d4906: entered allmulticast mode
+[  +0.000060] vethc3d4906: entered promiscuous mode
+[  +0.039606] eth0: renamed from veth98c3724
+[  +0.000531] br-fbe0ee618d9c: port 1(vethc3d4906) entered blocking state
+[  +0.000004] br-fbe0ee618d9c: port 1(vethc3d4906) entered forwarding state
+[  +5.849864] br-fbe0ee618d9c: port 2(veth942f0f2) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(veth942f0f2) entered disabled state
+[  +0.000009] veth942f0f2: entered allmulticast mode
+[  +0.000080] veth942f0f2: entered promiscuous mode
+[  +0.037314] eth0: renamed from veth66ac2c8
+[  +0.000623] br-fbe0ee618d9c: port 2(veth942f0f2) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 2(veth942f0f2) entered forwarding state
+[Dec23 11:12] br-fbe0ee618d9c: port 1(vethc3d4906) entered disabled state
+[  +0.000224] veth98c3724: renamed from eth0
+[  +0.076875] br-fbe0ee618d9c: port 1(vethc3d4906) entered disabled state
+[  +0.000878] vethc3d4906 (unregistering): left allmulticast mode
+[  +0.000013] vethc3d4906 (unregistering): left promiscuous mode
+[  +0.000011] br-fbe0ee618d9c: port 1(vethc3d4906) entered disabled state
+[  +0.372462] br-fbe0ee618d9c: port 1(veth120d1df) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth120d1df) entered disabled state
+[  +0.000007] veth120d1df: entered allmulticast mode
+[  +0.000055] veth120d1df: entered promiscuous mode
+[  +0.042504] eth0: renamed from vethab4e65f
+[  +0.000555] br-fbe0ee618d9c: port 1(veth120d1df) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth120d1df) entered forwarding state
+[Dec23 11:17] wlan0: AP 54:ec:2f:03:d5:28 appears to change mode (expected HT, found legacy) in beacon, disconnect
+[  +0.928173] wlan0: authenticate with 54:ec:2f:03:d5:28 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001420] wlan0: send auth to 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.032257] wlan0: authenticated
+[  +0.008322] wlan0: associate with 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.005024] wlan0: RX AssocResp from 54:ec:2f:03:d5:28 (capab=0x431 status=0 aid=5)
+[  +0.014427] wlan0: associated
+[Dec23 11:20] docker0: port 2(veth59374e9) entered blocking state
+[  +0.000022] docker0: port 2(veth59374e9) entered disabled state
+[  +0.000040] veth59374e9: entered allmulticast mode
+[  +0.000274] veth59374e9: entered promiscuous mode
+[  +0.198272] eth0: renamed from veth4538ba5
+[  +0.001734] docker0: port 2(veth59374e9) entered blocking state
+[  +0.000022] docker0: port 2(veth59374e9) entered forwarding state
+[Dec23 11:21] docker0: port 2(veth59374e9) entered disabled state
+[  +0.000251] veth4538ba5: renamed from eth0
+[  +0.138012] docker0: port 2(veth59374e9) entered disabled state
+[  +0.001269] veth59374e9 (unregistering): left allmulticast mode
+[  +0.000020] veth59374e9 (unregistering): left promiscuous mode
+[  +0.000014] docker0: port 2(veth59374e9) entered disabled state
+[  +2.516441] br-fbe0ee618d9c: port 2(veth942f0f2) entered disabled state
+[  +0.000194] veth66ac2c8: renamed from eth0
+[  +0.050195] br-fbe0ee618d9c: port 2(veth942f0f2) entered disabled state
+[  +0.001173] veth942f0f2 (unregistering): left allmulticast mode
+[  +0.000018] veth942f0f2 (unregistering): left promiscuous mode
+[  +0.000015] br-fbe0ee618d9c: port 2(veth942f0f2) entered disabled state
+[  +0.376652] br-fbe0ee618d9c: port 2(veth7d92ead) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(veth7d92ead) entered disabled state
+[  +0.000009] veth7d92ead: entered allmulticast mode
+[  +0.000077] veth7d92ead: entered promiscuous mode
+[  +0.072689] eth0: renamed from veth0951a39
+[  +0.000778] br-fbe0ee618d9c: port 2(veth7d92ead) entered blocking state
+[  +0.000008] br-fbe0ee618d9c: port 2(veth7d92ead) entered forwarding state
+[Dec23 12:23] docker0: port 2(veth8c0d7f3) entered blocking state
+[  +0.000018] docker0: port 2(veth8c0d7f3) entered disabled state
+[  +0.000029] veth8c0d7f3: entered allmulticast mode
+[  +0.000361] veth8c0d7f3: entered promiscuous mode
+[  +0.029595] docker0: port 3(veth07fcad9) entered blocking state
+[  +0.000007] docker0: port 3(veth07fcad9) entered disabled state
+[  +0.000012] veth07fcad9: entered allmulticast mode
+[  +0.000083] veth07fcad9: entered promiscuous mode
+[  +0.242936] eth0: renamed from vethfa5ebcc
+[  +0.000907] docker0: port 2(veth8c0d7f3) entered blocking state
+[  +0.000010] docker0: port 2(veth8c0d7f3) entered forwarding state
+[  +0.035987] eth0: renamed from veth2927b77
+[  +0.002403] docker0: port 3(veth07fcad9) entered blocking state
+[  +0.000022] docker0: port 3(veth07fcad9) entered forwarding state
+[ +24.936681] docker0: port 2(veth8c0d7f3) entered disabled state
+[  +0.000070] vethfa5ebcc: renamed from eth0
+[  +0.213038] docker0: port 2(veth8c0d7f3) entered disabled state
+[  +0.000401] veth8c0d7f3 (unregistering): left allmulticast mode
+[  +0.000004] veth8c0d7f3 (unregistering): left promiscuous mode
+[  +0.000003] docker0: port 2(veth8c0d7f3) entered disabled state
+[Dec23 12:24] docker0: port 3(veth07fcad9) entered disabled state
+[  +0.000056] veth2927b77: renamed from eth0
+[  +0.075920] docker0: port 3(veth07fcad9) entered disabled state
+[  +0.000386] veth07fcad9 (unregistering): left allmulticast mode
+[  +0.000004] veth07fcad9 (unregistering): left promiscuous mode
+[  +0.000003] docker0: port 3(veth07fcad9) entered disabled state
+[  +3.163523] br-fbe0ee618d9c: port 1(veth120d1df) entered disabled state
+[  +0.000221] vethab4e65f: renamed from eth0
+[  +0.073134] br-fbe0ee618d9c: port 1(veth120d1df) entered disabled state
+[  +0.001266] veth120d1df (unregistering): left allmulticast mode
+[  +0.000018] veth120d1df (unregistering): left promiscuous mode
+[  +0.000012] br-fbe0ee618d9c: port 1(veth120d1df) entered disabled state
+[  +0.522656] br-fbe0ee618d9c: port 2(veth7d92ead) entered disabled state
+[  +0.000219] veth0951a39: renamed from eth0
+[  +0.079666] br-fbe0ee618d9c: port 2(veth7d92ead) entered disabled state
+[  +0.001239] veth7d92ead (unregistering): left allmulticast mode
+[  +0.000019] veth7d92ead (unregistering): left promiscuous mode
+[  +0.000016] br-fbe0ee618d9c: port 2(veth7d92ead) entered disabled state
+[  +0.362789] br-fbe0ee618d9c: port 1(veth20ad75e) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth20ad75e) entered disabled state
+[  +0.000008] veth20ad75e: entered allmulticast mode
+[  +0.000050] veth20ad75e: entered promiscuous mode
+[  +0.063090] eth0: renamed from vethac0a3b4
+[  +0.000732] br-fbe0ee618d9c: port 1(veth20ad75e) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth20ad75e) entered forwarding state
+[  +5.857830] br-fbe0ee618d9c: port 2(veth4c35e07) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 2(veth4c35e07) entered disabled state
+[  +0.000008] veth4c35e07: entered allmulticast mode
+[  +0.000067] veth4c35e07: entered promiscuous mode
+[  +0.055042] eth0: renamed from vethf24ddc4
+[  +0.000715] br-fbe0ee618d9c: port 2(veth4c35e07) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 2(veth4c35e07) entered forwarding state
+[Dec23 12:33] br-5bf6e9d7dd6c: port 1(vetha477677) entered blocking state
+[  +0.000005] br-5bf6e9d7dd6c: port 1(vetha477677) entered disabled state
+[  +0.000007] vetha477677: entered allmulticast mode
+[  +0.000079] vetha477677: entered promiscuous mode
+[  +0.037596] eth0: renamed from vethba76c10
+[  +0.000531] br-5bf6e9d7dd6c: port 1(vetha477677) entered blocking state
+[  +0.000006] br-5bf6e9d7dd6c: port 1(vetha477677) entered forwarding state
+[Dec23 12:44] br-c8a26e17c8ba: port 1(veth54709f2) entered blocking state
+[  +0.000005] br-c8a26e17c8ba: port 1(veth54709f2) entered disabled state
+[  +0.000009] veth54709f2: entered allmulticast mode
+[  +0.000079] veth54709f2: entered promiscuous mode
+[  +0.039542] eth0: renamed from vethf230312
+[  +0.000445] br-c8a26e17c8ba: port 1(veth54709f2) entered blocking state
+[  +0.000006] br-c8a26e17c8ba: port 1(veth54709f2) entered forwarding state
+[  +0.181228] br-c8a26e17c8ba: port 2(veth2bde568) entered blocking state
+[  +0.000005] br-c8a26e17c8ba: port 2(veth2bde568) entered disabled state
+[  +0.000008] veth2bde568: entered allmulticast mode
+[  +0.000054] veth2bde568: entered promiscuous mode
+[  +0.041959] eth0: renamed from veth37bd3da
+[  +0.000519] br-c8a26e17c8ba: port 2(veth2bde568) entered blocking state
+[  +0.000005] br-c8a26e17c8ba: port 2(veth2bde568) entered forwarding state
+[  +0.211095] br-c8a26e17c8ba: port 3(vethbfbe235) entered blocking state
+[  +0.000007] br-c8a26e17c8ba: port 3(vethbfbe235) entered disabled state
+[  +0.000009] vethbfbe235: entered allmulticast mode
+[  +0.000067] vethbfbe235: entered promiscuous mode
+[  +0.038768] eth0: renamed from vethd93032a
+[  +0.000634] br-c8a26e17c8ba: port 3(vethbfbe235) entered blocking state
+[  +0.000005] br-c8a26e17c8ba: port 3(vethbfbe235) entered forwarding state
+[  +1.024432] br-c8a26e17c8ba: port 3(vethbfbe235) entered disabled state
+[  +0.001344] vethbfbe235 (unregistering): left allmulticast mode
+[  +0.000019] vethbfbe235 (unregistering): left promiscuous mode
+[  +0.000012] br-c8a26e17c8ba: port 3(vethbfbe235) entered disabled state
+[Dec23 12:45] br-5bf6e9d7dd6c: port 1(vetha477677) entered disabled state
+[  +0.000196] vethba76c10: renamed from eth0
+[  +0.080814] br-5bf6e9d7dd6c: port 1(vetha477677) entered disabled state
+[  +0.001405] vetha477677 (unregistering): left allmulticast mode
+[  +0.000015] vetha477677 (unregistering): left promiscuous mode
+[  +0.000012] br-5bf6e9d7dd6c: port 1(vetha477677) entered disabled state
+[ +15.863926] br-c8a26e17c8ba: port 3(veth00f576c) entered blocking state
+[  +0.000007] br-c8a26e17c8ba: port 3(veth00f576c) entered disabled state
+[  +0.000011] veth00f576c: entered allmulticast mode
+[  +0.000081] veth00f576c: entered promiscuous mode
+[  +0.037097] eth0: renamed from veth3555eee
+[  +0.000460] br-c8a26e17c8ba: port 3(veth00f576c) entered blocking state
+[  +0.000004] br-c8a26e17c8ba: port 3(veth00f576c) entered forwarding state
+[Dec23 12:48] br-c8a26e17c8ba: port 3(veth00f576c) entered disabled state
+[  +0.000107] veth3555eee: renamed from eth0
+[  +0.073373] br-c8a26e17c8ba: port 3(veth00f576c) entered disabled state
+[  +0.000833] veth00f576c (unregistering): left allmulticast mode
+[  +0.000004] veth00f576c (unregistering): left promiscuous mode
+[  +0.000003] br-c8a26e17c8ba: port 3(veth00f576c) entered disabled state
+[ +10.241459] br-c8a26e17c8ba: port 1(veth54709f2) entered disabled state
+[  +0.000062] vethf230312: renamed from eth0
+[  +0.046287] br-c8a26e17c8ba: port 2(veth2bde568) entered disabled state
+[  +0.000112] veth37bd3da: renamed from eth0
+[  +0.041029] br-c8a26e17c8ba: port 1(veth54709f2) entered disabled state
+[  +0.001823] veth54709f2 (unregistering): left allmulticast mode
+[  +0.000019] veth54709f2 (unregistering): left promiscuous mode
+[  +0.000013] br-c8a26e17c8ba: port 1(veth54709f2) entered disabled state
+[  +0.040217] br-c8a26e17c8ba: port 2(veth2bde568) entered disabled state
+[  +0.000450] veth2bde568 (unregistering): left allmulticast mode
+[  +0.000006] veth2bde568 (unregistering): left promiscuous mode
+[  +0.000005] br-c8a26e17c8ba: port 2(veth2bde568) entered disabled state
+[Dec23 12:49] br-e6174900cde4: port 1(vethce74f13) entered blocking state
+[  +0.000007] br-e6174900cde4: port 1(vethce74f13) entered disabled state
+[  +0.000009] vethce74f13: entered allmulticast mode
+[  +0.000066] vethce74f13: entered promiscuous mode
+[  +0.039551] eth0: renamed from veth2434bdf
+[  +0.000525] br-e6174900cde4: port 1(vethce74f13) entered blocking state
+[  +0.000004] br-e6174900cde4: port 1(vethce74f13) entered forwarding state
+[  +0.217426] br-e6174900cde4: port 2(veth3e3d451) entered blocking state
+[  +0.000007] br-e6174900cde4: port 2(veth3e3d451) entered disabled state
+[  +0.000013] veth3e3d451: entered allmulticast mode
+[  +0.000072] veth3e3d451: entered promiscuous mode
+[  +0.049476] eth0: renamed from vethf63815a
+[  +0.000509] br-e6174900cde4: port 2(veth3e3d451) entered blocking state
+[  +0.000006] br-e6174900cde4: port 2(veth3e3d451) entered forwarding state
+[  +0.190025] br-e6174900cde4: port 3(vethf22b280) entered blocking state
+[  +0.000008] br-e6174900cde4: port 3(vethf22b280) entered disabled state
+[  +0.000011] vethf22b280: entered allmulticast mode
+[  +0.000072] vethf22b280: entered promiscuous mode
+[  +0.038158] eth0: renamed from veth5670f64
+[  +0.000505] br-e6174900cde4: port 3(vethf22b280) entered blocking state
+[  +0.000006] br-e6174900cde4: port 3(vethf22b280) entered forwarding state
+[  +1.016087] br-e6174900cde4: port 3(vethf22b280) entered disabled state
+[  +0.000749] vethf22b280 (unregistering): left allmulticast mode
+[  +0.000011] vethf22b280 (unregistering): left promiscuous mode
+[  +0.000006] br-e6174900cde4: port 3(vethf22b280) entered disabled state
+[ +33.334997] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.127944] nouveau 0000:01:00.0: Enabling HDA controller
+[Dec23 12:50] br-e6174900cde4: port 3(veth5905771) entered blocking state
+[  +0.000007] br-e6174900cde4: port 3(veth5905771) entered disabled state
+[  +0.000010] veth5905771: entered allmulticast mode
+[  +0.000074] veth5905771: entered promiscuous mode
+[  +0.038239] eth0: renamed from veth4d82d5c
+[  +0.000500] br-e6174900cde4: port 3(veth5905771) entered blocking state
+[  +0.000005] br-e6174900cde4: port 3(veth5905771) entered forwarding state
+[Dec23 13:08] br-e6174900cde4: port 3(veth5905771) entered disabled state
+[  +0.000152] veth4d82d5c: renamed from eth0
+[  +0.068363] br-e6174900cde4: port 3(veth5905771) entered disabled state
+[  +0.001280] veth5905771 (unregistering): left allmulticast mode
+[  +0.000016] veth5905771 (unregistering): left promiscuous mode
+[  +0.000012] br-e6174900cde4: port 3(veth5905771) entered disabled state
+[ +10.241634] br-e6174900cde4: port 1(vethce74f13) entered disabled state
+[  +0.000062] veth2434bdf: renamed from eth0
+[  +0.044359] br-e6174900cde4: port 2(veth3e3d451) entered disabled state
+[  +0.000110] vethf63815a: renamed from eth0
+[  +0.036484] br-e6174900cde4: port 1(vethce74f13) entered disabled state
+[  +0.001094] vethce74f13 (unregistering): left allmulticast mode
+[  +0.000016] vethce74f13 (unregistering): left promiscuous mode
+[  +0.000012] br-e6174900cde4: port 1(vethce74f13) entered disabled state
+[  +0.046714] br-e6174900cde4: port 2(veth3e3d451) entered disabled state
+[  +0.000916] veth3e3d451 (unregistering): left allmulticast mode
+[  +0.000015] veth3e3d451 (unregistering): left promiscuous mode
+[  +0.000010] br-e6174900cde4: port 2(veth3e3d451) entered disabled state
+[Dec23 13:13] br-e6174900cde4: port 1(veth1e1c373) entered blocking state
+[  +0.000005] br-e6174900cde4: port 1(veth1e1c373) entered disabled state
+[  +0.000008] veth1e1c373: entered allmulticast mode
+[  +0.000061] veth1e1c373: entered promiscuous mode
+[  +0.039526] eth0: renamed from veth3004952
+[  +0.000560] br-e6174900cde4: port 1(veth1e1c373) entered blocking state
+[  +0.000006] br-e6174900cde4: port 1(veth1e1c373) entered forwarding state
+[  +0.204661] br-e6174900cde4: port 2(veth4db9eff) entered blocking state
+[  +0.000007] br-e6174900cde4: port 2(veth4db9eff) entered disabled state
+[  +0.000012] veth4db9eff: entered allmulticast mode
+[  +0.000099] veth4db9eff: entered promiscuous mode
+[  +0.038659] eth0: renamed from vetha614345
+[  +0.000540] br-e6174900cde4: port 2(veth4db9eff) entered blocking state
+[  +0.000005] br-e6174900cde4: port 2(veth4db9eff) entered forwarding state
+[  +0.174495] br-e6174900cde4: port 3(veth25e9be9) entered blocking state
+[  +0.000007] br-e6174900cde4: port 3(veth25e9be9) entered disabled state
+[  +0.000009] veth25e9be9: entered allmulticast mode
+[  +0.000068] veth25e9be9: entered promiscuous mode
+[  +0.038440] eth0: renamed from veth2a47146
+[  +0.000433] br-e6174900cde4: port 3(veth25e9be9) entered blocking state
+[  +0.000005] br-e6174900cde4: port 3(veth25e9be9) entered forwarding state
+[  +1.012373] br-e6174900cde4: port 3(veth25e9be9) entered disabled state
+[  +0.001832] veth25e9be9 (unregistering): left allmulticast mode
+[  +0.000019] veth25e9be9 (unregistering): left promiscuous mode
+[  +0.000014] br-e6174900cde4: port 3(veth25e9be9) entered disabled state
+[ +25.062297] br-e6174900cde4: port 1(veth1e1c373) entered disabled state
+[  +0.000085] veth3004952: renamed from eth0
+[  +0.066801] br-e6174900cde4: port 2(veth4db9eff) entered disabled state
+[  +0.000165] vetha614345: renamed from eth0
+[  +0.049106] br-e6174900cde4: port 1(veth1e1c373) entered disabled state
+[  +0.001088] veth1e1c373 (unregistering): left allmulticast mode
+[  +0.000016] veth1e1c373 (unregistering): left promiscuous mode
+[  +0.000012] br-e6174900cde4: port 1(veth1e1c373) entered disabled state
+[  +0.050206] br-e6174900cde4: port 2(veth4db9eff) entered disabled state
+[  +0.001177] veth4db9eff (unregistering): left allmulticast mode
+[  +0.000018] veth4db9eff (unregistering): left promiscuous mode
+[  +0.000013] br-e6174900cde4: port 2(veth4db9eff) entered disabled state
+[Dec23 13:14] br-e6174900cde4: port 1(veth2d3273b) entered blocking state
+[  +0.000006] br-e6174900cde4: port 1(veth2d3273b) entered disabled state
+[  +0.000009] veth2d3273b: entered allmulticast mode
+[  +0.000079] veth2d3273b: entered promiscuous mode
+[  +0.040389] eth0: renamed from veth48daa2c
+[  +0.000488] br-e6174900cde4: port 1(veth2d3273b) entered blocking state
+[  +0.000005] br-e6174900cde4: port 1(veth2d3273b) entered forwarding state
+[  +0.205973] br-e6174900cde4: port 2(veth87fee81) entered blocking state
+[  +0.000005] br-e6174900cde4: port 2(veth87fee81) entered disabled state
+[  +0.000008] veth87fee81: entered allmulticast mode
+[  +0.000052] veth87fee81: entered promiscuous mode
+[  +0.040468] eth0: renamed from vetha60042d
+[  +0.000535] br-e6174900cde4: port 2(veth87fee81) entered blocking state
+[  +0.000007] br-e6174900cde4: port 2(veth87fee81) entered forwarding state
+[  +0.184465] br-e6174900cde4: port 3(veth21fc453) entered blocking state
+[  +0.000007] br-e6174900cde4: port 3(veth21fc453) entered disabled state
+[  +0.000010] veth21fc453: entered allmulticast mode
+[  +0.000061] veth21fc453: entered promiscuous mode
+[  +0.039536] eth0: renamed from vethe5bb7ee
+[  +0.000545] br-e6174900cde4: port 3(veth21fc453) entered blocking state
+[  +0.000006] br-e6174900cde4: port 3(veth21fc453) entered forwarding state
+[Dec23 13:17] br-e6174900cde4: port 3(veth21fc453) entered disabled state
+[  +0.000050] vethe5bb7ee: renamed from eth0
+[  +0.063241] br-e6174900cde4: port 3(veth21fc453) entered disabled state
+[  +0.001420] veth21fc453 (unregistering): left allmulticast mode
+[  +0.000022] veth21fc453 (unregistering): left promiscuous mode
+[  +0.000013] br-e6174900cde4: port 3(veth21fc453) entered disabled state
+[  +0.330448] br-e6174900cde4: port 3(vetha9af2fa) entered blocking state
+[  +0.000006] br-e6174900cde4: port 3(vetha9af2fa) entered disabled state
+[  +0.000010] vetha9af2fa: entered allmulticast mode
+[  +0.000051] vetha9af2fa: entered promiscuous mode
+[  +0.038014] eth0: renamed from veth9f8c125
+[  +0.000524] br-e6174900cde4: port 3(vetha9af2fa) entered blocking state
+[  +0.000006] br-e6174900cde4: port 3(vetha9af2fa) entered forwarding state
+[Dec23 15:04] wlan0: deauthenticating from 54:ec:2f:03:d5:28 by local choice (Reason: 3=DEAUTH_LEAVING)
+[  +0.339266] PM: suspend entry (deep)
+[  +0.027201] Filesystems sync: 0.027 seconds
+[  +0.037497] Freezing user space processes
+[  +0.002568] Freezing user space processes completed (elapsed 0.002 seconds)
+[  +0.000010] OOM killer disabled.
+[  +0.000003] Freezing remaining freezable tasks
+[  +0.001714] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[  +0.000076] printk: Suspending console(s) (use no_console_suspend to debug)
+[  +0.199746] sd 2:0:0:0: [sda] Synchronizing SCSI cache
+[  +0.003198] ata3.00: Entering standby power mode
+[  +0.156648] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.170853] ACPI: PM: Preparing to enter system sleep state S3
+[  +0.000375] ACPI: PM: Saving platform NVS memory
+[  +0.000337] Disabling non-boot CPUs ...
+[  +0.002083] smpboot: CPU 7 is now offline
+[  +0.002770] smpboot: CPU 6 is now offline
+[  +0.002470] smpboot: CPU 5 is now offline
+[  +0.002706] smpboot: CPU 4 is now offline
+[  +0.002616] smpboot: CPU 3 is now offline
+[  +0.002507] smpboot: CPU 2 is now offline
+[  +0.002438] smpboot: CPU 1 is now offline
+[  +0.005246] ACPI: PM: Low-level resume complete
+[  +0.000050] ACPI: PM: Restoring platform NVS memory
+[  +0.001231] Enabling non-boot CPUs ...
+[  +0.000042] smpboot: Booting Node 0 Processor 1 APIC 0x2
+[  +0.005343] CPU1 is up
+[  +0.000018] smpboot: Booting Node 0 Processor 2 APIC 0x4
+[  +0.003551] CPU2 is up
+[  +0.000017] smpboot: Booting Node 0 Processor 3 APIC 0x6
+[  +0.003576] CPU3 is up
+[  +0.000015] smpboot: Booting Node 0 Processor 4 APIC 0x1
+[  +0.001007] CPU4 is up
+[  +0.000019] smpboot: Booting Node 0 Processor 5 APIC 0x3
+[  +0.000861] CPU5 is up
+[  +0.000015] smpboot: Booting Node 0 Processor 6 APIC 0x5
+[  +0.000901] CPU6 is up
+[  +0.000020] smpboot: Booting Node 0 Processor 7 APIC 0x7
+[  +0.000933] CPU7 is up
+[  +0.003286] ACPI: PM: Waking up from system sleep state S3
+[  +0.003462] pcieport 0000:00:1c.4: Intel SPT PCH root port ACS workaround enabled
+[  +0.000057] pcieport 0000:00:1c.7: Intel SPT PCH root port ACS workaround enabled
+[  +0.128740] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.137520] i915 0000:00:02.0: vgaarb: VGA decodes changed: olddecodes=io,decodes=io:owns=io+mem
+[  +0.006256] nvme nvme0: D3 entry latency set to 8 seconds
+[  +0.012495] nvme nvme0: 8/0/0 default/read/poll queues
+[  +0.229525] usb 1-6: reset high-speed USB device number 3 using xhci_hcd
+[  +0.060443] ata3: SATA link up 6.0 Gbps (SStatus 133 SControl 300)
+[  +0.013824] sd 2:0:0:0: [sda] Starting disk
+[  +0.002449] ata3.00: configured for UDMA/133
+[  +0.179805] usb 1-5: reset full-speed USB device number 2 using xhci_hcd
+[  +0.141167] nouveau 0000:01:00.0: Enabling HDA controller
+[  +0.001102] OOM killer enabled.
+[  +0.000007] Restarting tasks: Starting
+[  +0.000095] usb 1-7: USB disconnect, device number 38
+[  +0.000689] mei_hdcp 0000:00:16.0-b638ab7e-94e2-4ea2-a552-d1c54b627f04: bound 0000:00:02.0 (ops i915_hdcp_ops [i915])
+[  +0.003533] Restarting tasks: Done
+[  +0.000009] efivarfs: resyncing variable state
+[  +0.005685] Bluetooth: hci0: Bootloader revision 0.0 build 26 week 38 2015
+[  +0.002081] rtsx_usb_ms rtsx_usb_ms.2.auto: Runtime PM usage count underflow!
+[  +0.000353] Bluetooth: hci0: Device revision is 16
+[  +0.000003] Bluetooth: hci0: Secure boot is enabled
+[  +0.000002] Bluetooth: hci0: OTP lock is enabled
+[  +0.000002] Bluetooth: hci0: API lock is enabled
+[  +0.000001] Bluetooth: hci0: Debug lock is disabled
+[  +0.000002] Bluetooth: hci0: Minimum firmware build 1 week 10 2014
+[  +0.002575] Bluetooth: hci0: Found device firmware: intel/ibt-12-16.sfi
+[  +0.119922] efivarfs: finished resyncing variable state
+[  +0.000032] random: crng reseeded on system resumption
+[  +0.000326] PM: suspend exit
+[  +0.013792] usb 1-7: new high-speed USB device number 40 using xhci_hcd
+[  +0.145115] usb 1-7: New USB device found, idVendor=0bda, idProduct=0129, bcdDevice=39.60
+[  +0.000008] usb 1-7: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[  +0.000003] usb 1-7: Product: USB2.0-CRW
+[  +0.000003] usb 1-7: Manufacturer: Generic
+[  +0.000002] usb 1-7: SerialNumber: 20100201396000000
+[  +0.676501] wlan0: authenticate with 54:ec:2f:03:d5:28 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001294] wlan0: send auth to 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.006392] wlan0: authenticated
+[  +0.002632] wlan0: associate with 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.004763] wlan0: RX AssocResp from 54:ec:2f:03:d5:28 (capab=0x431 status=0 aid=1)
+[  +0.011425] wlan0: associated
+[  +0.634278] Bluetooth: hci0: Waiting for firmware download to complete
+[  +0.000374] Bluetooth: hci0: Firmware loaded in 1578969 usecs
+[  +0.000067] Bluetooth: hci0: Waiting for device to boot
+[  +0.012910] Bluetooth: hci0: Device booted in 12668 usecs
+[  +0.000012] Bluetooth: hci0: Found Intel DDC parameters: intel/ibt-12-16.ddc
+[  +0.004031] Bluetooth: hci0: Applying Intel DDC parameters completed
+[  +0.001048] Bluetooth: hci0: Firmware revision 0.1 build 19 week 44 2021
+[  +0.001972] Bluetooth: hci0: Reading supported features failed (-16)
+[  +0.000006] Bluetooth: hci0: Error reading debug features
+[  +0.000005] Bluetooth: hci0: HCI LE Coded PHY feature bit is set, but its usage is not supported.
+[  +0.072189] Bluetooth: MGMT ver 1.23
+[  +8.888238] wlan0: deauthenticating from 54:ec:2f:03:d5:28 by local choice (Reason: 3=DEAUTH_LEAVING)
+[  +0.308112] PM: hibernation: hibernation entry
+[  +0.041073] Filesystems sync: 0.033 seconds
+[  +0.000628] Freezing user space processes
+[  +0.002110] Freezing user space processes completed (elapsed 0.002 seconds)
+[  +0.000004] OOM killer disabled.
+[  +0.000134] PM: hibernation: Marking nosave pages: [mem 0x00000000-0x00000fff]
+[  +0.000003] PM: hibernation: Marking nosave pages: [mem 0x00058000-0x00058fff]
+[  +0.000002] PM: hibernation: Marking nosave pages: [mem 0x0009e000-0x000fffff]
+[  +0.000003] PM: hibernation: Marking nosave pages: [mem 0x7187f000-0x71880fff]
+[  +0.000001] PM: hibernation: Marking nosave pages: [mem 0x73a68000-0x74367fff]
+[  +0.000030] PM: hibernation: Marking nosave pages: [mem 0x7a207000-0x7a20cfff]
+[  +0.000002] PM: hibernation: Marking nosave pages: [mem 0x8a57e000-0x8cffdfff]
+[  +0.000147] PM: hibernation: Marking nosave pages: [mem 0x8cfff000-0xffffffff]
+[  +0.000148] PM: hibernation: Basic memory bitmaps created
+[  +0.003128] PM: hibernation: Preallocating image memory
+[  +6.156255] PM: hibernation: Allocated 1567270 pages for snapshot
+[  +0.000004] PM: hibernation: Allocated 6269080 kbytes in 6.15 seconds (1019.36 MB/s)
+[  +0.000004] Freezing remaining freezable tasks
+[  +0.001724] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[  +1.984437] printk: Suspending console(s) (use no_console_suspend to debug)
+[  +0.240906] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.126314] nouveau 0000:01:00.0: Enabling HDA controller
+[  +0.707621] ACPI: PM: Preparing to enter system sleep state S4
+[  +0.013316] ACPI: PM: Saving platform NVS memory
+[  +0.018531] Disabling non-boot CPUs ...
+[  +0.001581] smpboot: CPU 7 is now offline
+[  +0.002665] smpboot: CPU 6 is now offline
+[  +0.002081] smpboot: CPU 5 is now offline
+[  +0.002144] smpboot: CPU 4 is now offline
+[  +0.001959] smpboot: CPU 3 is now offline
+[  +0.001896] smpboot: CPU 2 is now offline
+[  +0.001979] smpboot: CPU 1 is now offline
+[  +0.316400] PM: hibernation: Normal pages needed: 1391591 + 1024, available pages: 2772595
+[  -0.313995] ACPI: PM: Restoring platform NVS memory
+[  +0.005649] Enabling non-boot CPUs ...
+[  +0.000038] smpboot: Booting Node 0 Processor 1 APIC 0x2
+[  +0.001138] CPU1 is up
+[  +0.000029] smpboot: Booting Node 0 Processor 2 APIC 0x4
+[  +0.001141] CPU2 is up
+[  +0.000022] smpboot: Booting Node 0 Processor 3 APIC 0x6
+[  +0.001158] CPU3 is up
+[  +0.000020] smpboot: Booting Node 0 Processor 4 APIC 0x1
+[  +0.001462] CPU4 is up
+[  +0.000026] smpboot: Booting Node 0 Processor 5 APIC 0x3
+[  +0.001162] CPU5 is up
+[  +0.000026] smpboot: Booting Node 0 Processor 6 APIC 0x5
+[  +0.001196] CPU6 is up
+[  +0.000019] smpboot: Booting Node 0 Processor 7 APIC 0x7
+[  +0.001236] CPU7 is up
+[  +0.011772] ACPI: PM: Waking up from system sleep state S4
+[  +0.004370] pcieport 0000:00:1c.4: Intel SPT PCH root port ACS workaround enabled
+[  +0.000197] pcieport 0000:00:1c.7: Intel SPT PCH root port ACS workaround enabled
+[  +0.000043] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.235645] usb usb1: root hub lost power or was reset
+[  +0.000005] usb usb2: root hub lost power or was reset
+[  +0.004241] i915 0000:00:02.0: vgaarb: VGA decodes changed: olddecodes=io,decodes=io:owns=io+mem
+[  +0.004187] nvme nvme0: D3 entry latency set to 8 seconds
+[  +0.011412] nvme nvme0: 8/0/0 default/read/poll queues
+[  +0.003523] nouveau 0000:01:00.0: fifo: fault 01 [WRITE] at 00000000002ed000 engine 05 [BAR2] client 08 [HUB/HOST_CPU_NB] reason 02 [PTE] on channel -1 [007febf000 unknown]
+[  +0.252840] usb 1-6: reset high-speed USB device number 3 using xhci_hcd
+[  +0.043811] ata3: SATA link up 6.0 Gbps (SStatus 133 SControl 300)
+[  +0.002591] sd 2:0:0:0: [sda] Starting disk
+[  +0.001973] ata3.00: configured for UDMA/133
+[  +0.089045] usb 1-5: WARN: invalid context state for evaluate context command.
+[  +0.119070] usb 1-5: reset full-speed USB device number 2 using xhci_hcd
+[  +0.087855] tun0: deleting peer with id 269, reason 2
+[  +0.054522] PM: hibernation: Basic memory bitmaps freed
+[  +0.000284] mei_hdcp 0000:00:16.0-b638ab7e-94e2-4ea2-a552-d1c54b627f04: bound 0000:00:02.0 (ops i915_hdcp_ops [i915])
+[  +0.001178] OOM killer enabled.
+[  +0.000003] Restarting tasks: Starting
+[  +0.000089] usb 1-7: USB disconnect, device number 40
+[  +0.002319] Restarting tasks: Done
+[  +0.000012] efivarfs: resyncing variable state
+[  +0.003064] Bluetooth: hci0: Bootloader revision 0.0 build 26 week 38 2015
+[  +0.000637] Bluetooth: hci0: Device revision is 16
+[  +0.000004] Bluetooth: hci0: Secure boot is enabled
+[  +0.000003] Bluetooth: hci0: OTP lock is enabled
+[  +0.000003] Bluetooth: hci0: API lock is enabled
+[  +0.000002] Bluetooth: hci0: Debug lock is disabled
+[  +0.000002] Bluetooth: hci0: Minimum firmware build 1 week 10 2014
+[  +0.007668] Bluetooth: hci0: Found device firmware: intel/ibt-12-16.sfi
+[  +0.000344] rtsx_usb_ms rtsx_usb_ms.2.auto: Runtime PM usage count underflow!
+[  +0.105333] efivarfs: finished resyncing variable state
+[  +0.000454] PM: hibernation: hibernation exit
+[  +0.027635] usb 1-7: new high-speed USB device number 41 using xhci_hcd
+[  +0.140587] usb 1-7: New USB device found, idVendor=0bda, idProduct=0129, bcdDevice=39.60
+[  +0.000008] usb 1-7: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[  +0.000003] usb 1-7: Product: USB2.0-CRW
+[  +0.000002] usb 1-7: Manufacturer: Generic
+[  +0.000003] usb 1-7: SerialNumber: 20100201396000000
+[  +0.007934] usb 1-8: USB disconnect, device number 39
+[  +0.119445] usb 1-8: new full-speed USB device number 42 using xhci_hcd
+[  +0.143651] usb 1-8: New USB device found, idVendor=04f3, idProduct=0c1a, bcdDevice= 1.42
+[  +0.000008] usb 1-8: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[  +0.000003] usb 1-8: Product: ELAN:Fingerprint
+[  +0.000003] usb 1-8: Manufacturer: ELAN
+[  +0.668813] wlan0: authenticate with 54:ec:2f:03:d5:28 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001327] wlan0: send auth to 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.013675] wlan0: authenticated
+[  +0.004509] wlan0: associate with 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.007973] wlan0: RX AssocResp from 54:ec:2f:03:d5:28 (capab=0x431 status=0 aid=5)
+[  +0.005045] wlan0: associated
+[  +0.204530] Bluetooth: hci0: Waiting for firmware download to complete
+[  +0.000950] Bluetooth: hci0: Firmware loaded in 1418197 usecs
+[  +0.000120] Bluetooth: hci0: Waiting for device to boot
+[  +0.012875] Bluetooth: hci0: Device booted in 12665 usecs
+[  +0.000155] Bluetooth: hci0: Found Intel DDC parameters: intel/ibt-12-16.ddc
+[  +0.003892] Bluetooth: hci0: Applying Intel DDC parameters completed
+[  +0.000967] Bluetooth: hci0: Firmware revision 0.1 build 19 week 44 2021
+[  +0.001990] Bluetooth: hci0: Reading supported features failed (-16)
+[  +0.000005] Bluetooth: hci0: Error reading debug features
+[  +0.000004] Bluetooth: hci0: HCI LE Coded PHY feature bit is set, but its usage is not supported.
+[  +0.079599] Bluetooth: MGMT ver 1.23
+[Dec23 15:05] docker0: port 2(veth017cd8c) entered blocking state
+[  +0.000007] docker0: port 2(veth017cd8c) entered disabled state
+[  +0.000020] veth017cd8c: entered allmulticast mode
+[  +0.000085] veth017cd8c: entered promiscuous mode
+[  +0.275360] eth0: renamed from veth2961410
+[  +0.003642] docker0: port 2(veth017cd8c) entered blocking state
+[  +0.000020] docker0: port 2(veth017cd8c) entered forwarding state
+[ +39.208567] docker0: port 2(veth017cd8c) entered disabled state
+[  +0.000111] veth2961410: renamed from eth0
+[  +0.183965] docker0: port 2(veth017cd8c) entered disabled state
+[  +0.001362] veth017cd8c (unregistering): left allmulticast mode
+[  +0.000018] veth017cd8c (unregistering): left promiscuous mode
+[  +0.000012] docker0: port 2(veth017cd8c) entered disabled state
+[  +3.795300] br-fbe0ee618d9c: port 1(veth20ad75e) entered disabled state
+[  +0.000182] vethac0a3b4: renamed from eth0
+[  +0.067170] br-fbe0ee618d9c: port 1(veth20ad75e) entered disabled state
+[  +0.001086] veth20ad75e (unregistering): left allmulticast mode
+[  +0.000017] veth20ad75e (unregistering): left promiscuous mode
+[  +0.000010] br-fbe0ee618d9c: port 1(veth20ad75e) entered disabled state
+[Dec23 15:06] br-fbe0ee618d9c: port 2(veth4c35e07) entered disabled state
+[  +0.000180] vethf24ddc4: renamed from eth0
+[  +0.083087] br-fbe0ee618d9c: port 2(veth4c35e07) entered disabled state
+[  +0.000638] veth4c35e07 (unregistering): left allmulticast mode
+[  +0.000011] veth4c35e07 (unregistering): left promiscuous mode
+[  +0.000008] br-fbe0ee618d9c: port 2(veth4c35e07) entered disabled state
+[  +0.314162] br-fbe0ee618d9c: port 1(vethf5be4c0) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 1(vethf5be4c0) entered disabled state
+[  +0.000009] vethf5be4c0: entered allmulticast mode
+[  +0.000057] vethf5be4c0: entered promiscuous mode
+[  +0.040702] eth0: renamed from vethcbd175f
+[  +0.000564] br-fbe0ee618d9c: port 1(vethf5be4c0) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(vethf5be4c0) entered forwarding state
+[  +6.853967] br-fbe0ee618d9c: port 2(veth64f1f4c) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(veth64f1f4c) entered disabled state
+[  +0.000008] veth64f1f4c: entered allmulticast mode
+[  +0.000059] veth64f1f4c: entered promiscuous mode
+[  +0.051801] eth0: renamed from veth00d1757
+[  +0.000551] br-fbe0ee618d9c: port 2(veth64f1f4c) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(veth64f1f4c) entered forwarding state
+[Dec23 15:10] br-fbe0ee618d9c: port 1(vethf5be4c0) entered disabled state
+[  +0.000202] vethcbd175f: renamed from eth0
+[  +0.087313] br-fbe0ee618d9c: port 1(vethf5be4c0) entered disabled state
+[  +0.001255] vethf5be4c0 (unregistering): left allmulticast mode
+[  +0.000019] vethf5be4c0 (unregistering): left promiscuous mode
+[  +0.000012] br-fbe0ee618d9c: port 1(vethf5be4c0) entered disabled state
+[  +0.397141] br-fbe0ee618d9c: port 1(vethc6e551f) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 1(vethc6e551f) entered disabled state
+[  +0.000010] vethc6e551f: entered allmulticast mode
+[  +0.000071] vethc6e551f: entered promiscuous mode
+[  +0.040170] eth0: renamed from veth7c270d7
+[  +0.000546] br-fbe0ee618d9c: port 1(vethc6e551f) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(vethc6e551f) entered forwarding state
+[Dec23 15:11] docker0: port 1(veth6fefc9b) entered disabled state
+[  +0.000177] vethbced4f7: renamed from eth0
+[  +0.102270] docker0: port 1(veth6fefc9b) entered disabled state
+[  +0.001243] veth6fefc9b (unregistering): left allmulticast mode
+[  +0.000019] veth6fefc9b (unregistering): left promiscuous mode
+[  +0.000014] docker0: port 1(veth6fefc9b) entered disabled state
+[Dec23 15:13] docker0: port 1(veth470ecef) entered blocking state
+[  +0.000005] docker0: port 1(veth470ecef) entered disabled state
+[  +0.000008] veth470ecef: entered allmulticast mode
+[  +0.000047] veth470ecef: entered promiscuous mode
+[  +0.025490] eth0: renamed from veth2defc00
+[  +0.000624] docker0: port 1(veth470ecef) entered blocking state
+[  +0.000009] docker0: port 1(veth470ecef) entered forwarding state
+[Dec23 15:14] docker0: port 2(vethfd63d1f) entered blocking state
+[  +0.000005] docker0: port 2(vethfd63d1f) entered disabled state
+[  +0.000007] vethfd63d1f: entered allmulticast mode
+[  +0.000068] vethfd63d1f: entered promiscuous mode
+[  +0.028419] eth0: renamed from veth7b15404
+[  +0.000524] docker0: port 2(vethfd63d1f) entered blocking state
+[  +0.000006] docker0: port 2(vethfd63d1f) entered forwarding state
+[Dec23 15:15] docker0: port 3(veth98f543a) entered blocking state
+[  +0.000005] docker0: port 3(veth98f543a) entered disabled state
+[  +0.000007] veth98f543a: entered allmulticast mode
+[  +0.000062] veth98f543a: entered promiscuous mode
+[  +0.030373] eth0: renamed from veth90a8f65
+[  +0.000633] docker0: port 3(veth98f543a) entered blocking state
+[  +0.000009] docker0: port 3(veth98f543a) entered forwarding state
+[Dec23 15:30] systemd-sslh-generator: Configuration directory '/etc/sslh/' does not exist! No units generated.
+[Dec23 15:34] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.124592] nouveau 0000:01:00.0: Enabling HDA controller
+[Dec23 15:39] systemd-journald[366]: Time jumped backwards, rotating.
+[ +17.496189] docker0: port 4(vethfa41ef1) entered blocking state
+[  +0.000026] docker0: port 4(vethfa41ef1) entered disabled state
+[  +0.000044] vethfa41ef1: entered allmulticast mode
+[  +0.001219] vethfa41ef1: entered promiscuous mode
+[  +0.244535] eth0: renamed from veth361b249
+[  +0.001819] docker0: port 4(vethfa41ef1) entered blocking state
+[  +0.000018] docker0: port 4(vethfa41ef1) entered forwarding state
+[Dec23 15:40] docker0: port 4(vethfa41ef1) entered disabled state
+[  +0.000165] veth361b249: renamed from eth0
+[  +0.162794] docker0: port 4(vethfa41ef1) entered disabled state
+[  +0.001431] vethfa41ef1 (unregistering): left allmulticast mode
+[  +0.000016] vethfa41ef1 (unregistering): left promiscuous mode
+[  +0.000012] docker0: port 4(vethfa41ef1) entered disabled state
+[  +3.109431] br-fbe0ee618d9c: port 1(vethc6e551f) entered disabled state
+[  +0.000841] veth7c270d7: renamed from eth0
+[  +0.079789] br-fbe0ee618d9c: port 1(vethc6e551f) entered disabled state
+[  +0.000886] vethc6e551f (unregistering): left allmulticast mode
+[  +0.000008] vethc6e551f (unregistering): left promiscuous mode
+[  +0.000005] br-fbe0ee618d9c: port 1(vethc6e551f) entered disabled state
+[  +0.491980] br-fbe0ee618d9c: port 2(veth64f1f4c) entered disabled state
+[  +0.001455] veth00d1757: renamed from eth0
+[  +0.085764] br-fbe0ee618d9c: port 2(veth64f1f4c) entered disabled state
+[  +0.000642] veth64f1f4c (unregistering): left allmulticast mode
+[  +0.000009] veth64f1f4c (unregistering): left promiscuous mode
+[  +0.000007] br-fbe0ee618d9c: port 2(veth64f1f4c) entered disabled state
+[  +0.383607] br-fbe0ee618d9c: port 1(veth96f50fc) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth96f50fc) entered disabled state
+[  +0.000009] veth96f50fc: entered allmulticast mode
+[  +0.000064] veth96f50fc: entered promiscuous mode
+[  +0.043143] eth0: renamed from veth53d3fae
+[  +0.000516] br-fbe0ee618d9c: port 1(veth96f50fc) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth96f50fc) entered forwarding state
+[  +5.876602] br-fbe0ee618d9c: port 2(veth2b4c86b) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(veth2b4c86b) entered disabled state
+[  +0.000010] veth2b4c86b: entered allmulticast mode
+[  +0.000070] veth2b4c86b: entered promiscuous mode
+[  +0.039552] eth0: renamed from veth5425072
+[  +0.000542] br-fbe0ee618d9c: port 2(veth2b4c86b) entered blocking state
+[  +0.000004] br-fbe0ee618d9c: port 2(veth2b4c86b) entered forwarding state
+[Dec23 15:56] br-fbe0ee618d9c: port 1(veth96f50fc) entered disabled state
+[  +0.000143] veth53d3fae: renamed from eth0
+[  +0.079772] br-fbe0ee618d9c: port 1(veth96f50fc) entered disabled state
+[  +0.002050] veth96f50fc (unregistering): left allmulticast mode
+[  +0.000020] veth96f50fc (unregistering): left promiscuous mode
+[  +0.000019] br-fbe0ee618d9c: port 1(veth96f50fc) entered disabled state
+[  +0.360599] br-fbe0ee618d9c: port 1(veth31e5c20) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth31e5c20) entered disabled state
+[  +0.000012] veth31e5c20: entered allmulticast mode
+[  +0.000091] veth31e5c20: entered promiscuous mode
+[  +0.039061] eth0: renamed from veth6178cdd
+[  +0.000725] br-fbe0ee618d9c: port 1(veth31e5c20) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth31e5c20) entered forwarding state
+[Dec23 15:57] br-fbe0ee618d9c: port 1(veth31e5c20) entered disabled state
+[  +0.000277] veth6178cdd: renamed from eth0
+[  +0.098855] br-fbe0ee618d9c: port 1(veth31e5c20) entered disabled state
+[  +0.001307] veth31e5c20 (unregistering): left allmulticast mode
+[  +0.000012] veth31e5c20 (unregistering): left promiscuous mode
+[  +0.000008] br-fbe0ee618d9c: port 1(veth31e5c20) entered disabled state
+[  +0.357111] br-fbe0ee618d9c: port 1(veth636188a) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth636188a) entered disabled state
+[  +0.000010] veth636188a: entered allmulticast mode
+[  +0.000069] veth636188a: entered promiscuous mode
+[  +0.047570] eth0: renamed from vethf836941
+[  +0.000537] br-fbe0ee618d9c: port 1(veth636188a) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth636188a) entered forwarding state
+[Dec23 16:02] br-fbe0ee618d9c: port 1(veth636188a) entered disabled state
+[  +0.001690] vethf836941: renamed from eth0
+[  +0.086991] br-fbe0ee618d9c: port 1(veth636188a) entered disabled state
+[  +0.001722] veth636188a (unregistering): left allmulticast mode
+[  +0.000017] veth636188a (unregistering): left promiscuous mode
+[  +0.000013] br-fbe0ee618d9c: port 1(veth636188a) entered disabled state
+[  +0.365605] br-fbe0ee618d9c: port 1(vetha8e0a0c) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(vetha8e0a0c) entered disabled state
+[  +0.000010] vetha8e0a0c: entered allmulticast mode
+[  +0.000091] vetha8e0a0c: entered promiscuous mode
+[  +0.039792] eth0: renamed from veth87a572e
+[  +0.000532] br-fbe0ee618d9c: port 1(vetha8e0a0c) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(vetha8e0a0c) entered forwarding state
+[Dec23 16:17] docker0: port 4(veth789c1cd) entered blocking state
+[  +0.000007] docker0: port 4(veth789c1cd) entered disabled state
+[  +0.000013] veth789c1cd: entered allmulticast mode
+[  +0.000114] veth789c1cd: entered promiscuous mode
+[  +0.166406] eth0: renamed from veth19083be
+[  +0.000516] docker0: port 4(veth789c1cd) entered blocking state
+[  +0.000006] docker0: port 4(veth789c1cd) entered forwarding state
+[Dec23 16:18] docker0: port 4(veth789c1cd) entered disabled state
+[  +0.000078] veth19083be: renamed from eth0
+[  +0.145900] docker0: port 4(veth789c1cd) entered disabled state
+[  +0.001773] veth789c1cd (unregistering): left allmulticast mode
+[  +0.000019] veth789c1cd (unregistering): left promiscuous mode
+[  +0.000015] docker0: port 4(veth789c1cd) entered disabled state
+[  +3.084628] br-fbe0ee618d9c: port 1(vetha8e0a0c) entered disabled state
+[  +0.001445] veth87a572e: renamed from eth0
+[  +0.096204] br-fbe0ee618d9c: port 1(vetha8e0a0c) entered disabled state
+[  +0.001757] vetha8e0a0c (unregistering): left allmulticast mode
+[  +0.000017] vetha8e0a0c (unregistering): left promiscuous mode
+[  +0.000013] br-fbe0ee618d9c: port 1(vetha8e0a0c) entered disabled state
+[  +0.550327] br-fbe0ee618d9c: port 2(veth2b4c86b) entered disabled state
+[  +0.000293] veth5425072: renamed from eth0
+[  +0.087211] br-fbe0ee618d9c: port 2(veth2b4c86b) entered disabled state
+[  +0.001997] veth2b4c86b (unregistering): left allmulticast mode
+[  +0.000022] veth2b4c86b (unregistering): left promiscuous mode
+[  +0.000016] br-fbe0ee618d9c: port 2(veth2b4c86b) entered disabled state
+[  +0.375334] br-fbe0ee618d9c: port 1(vethde65202) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(vethde65202) entered disabled state
+[  +0.000009] vethde65202: entered allmulticast mode
+[  +0.000076] vethde65202: entered promiscuous mode
+[  +0.036697] eth0: renamed from vetha1abd46
+[  +0.000526] br-fbe0ee618d9c: port 1(vethde65202) entered blocking state
+[  +0.000012] br-fbe0ee618d9c: port 1(vethde65202) entered forwarding state
+[  +5.795982] br-fbe0ee618d9c: port 2(vethf9cba1d) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 2(vethf9cba1d) entered disabled state
+[  +0.000011] vethf9cba1d: entered allmulticast mode
+[  +0.000101] vethf9cba1d: entered promiscuous mode
+[  +0.037530] eth0: renamed from vetha791111
+[  +0.000453] br-fbe0ee618d9c: port 2(vethf9cba1d) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(vethf9cba1d) entered forwarding state
+[Dec23 16:55] br-fbe0ee618d9c: port 1(vethde65202) entered disabled state
+[  +0.000370] vetha1abd46: renamed from eth0
+[  +0.100651] br-fbe0ee618d9c: port 1(vethde65202) entered disabled state
+[  +0.000939] vethde65202 (unregistering): left allmulticast mode
+[  +0.000009] vethde65202 (unregistering): left promiscuous mode
+[  +0.000006] br-fbe0ee618d9c: port 1(vethde65202) entered disabled state
+[  +0.373617] br-fbe0ee618d9c: port 1(vethf96f10d) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(vethf96f10d) entered disabled state
+[  +0.000011] vethf96f10d: entered allmulticast mode
+[  +0.000088] vethf96f10d: entered promiscuous mode
+[  +0.044160] eth0: renamed from vethfe15ee6
+[  +0.000897] br-fbe0ee618d9c: port 1(vethf96f10d) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(vethf96f10d) entered forwarding state
+[Dec23 17:30] tun0: deleting peer with id 221, reason 1
+[Dec23 17:36] docker0: port 4(vethb7076bb) entered blocking state
+[  +0.000022] docker0: port 4(vethb7076bb) entered disabled state
+[  +0.000043] vethb7076bb: entered allmulticast mode
+[  +0.000331] vethb7076bb: entered promiscuous mode
+[  +0.261172] eth0: renamed from veth62cd5e7
+[  +0.000738] docker0: port 4(vethb7076bb) entered blocking state
+[  +0.000008] docker0: port 4(vethb7076bb) entered forwarding state
+[Dec23 17:37] docker0: port 4(vethb7076bb) entered disabled state
+[  +0.000362] veth62cd5e7: renamed from eth0
+[  +0.152397] docker0: port 4(vethb7076bb) entered disabled state
+[  +0.001748] vethb7076bb (unregistering): left allmulticast mode
+[  +0.000019] vethb7076bb (unregistering): left promiscuous mode
+[  +0.000014] docker0: port 4(vethb7076bb) entered disabled state
+[  +3.144688] br-fbe0ee618d9c: port 1(vethf96f10d) entered disabled state
+[  +0.000983] vethfe15ee6: renamed from eth0
+[  +0.084606] br-fbe0ee618d9c: port 1(vethf96f10d) entered disabled state
+[  +0.002183] vethf96f10d (unregistering): left allmulticast mode
+[  +0.000018] vethf96f10d (unregistering): left promiscuous mode
+[  +0.000015] br-fbe0ee618d9c: port 1(vethf96f10d) entered disabled state
+[  +0.594709] br-fbe0ee618d9c: port 2(vethf9cba1d) entered disabled state
+[  +0.000269] vetha791111: renamed from eth0
+[  +0.094862] br-fbe0ee618d9c: port 2(vethf9cba1d) entered disabled state
+[  +0.001688] vethf9cba1d (unregistering): left allmulticast mode
+[  +0.000017] vethf9cba1d (unregistering): left promiscuous mode
+[  +0.000011] br-fbe0ee618d9c: port 2(vethf9cba1d) entered disabled state
+[  +0.375173] br-fbe0ee618d9c: port 1(veth6a27898) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth6a27898) entered disabled state
+[  +0.000009] veth6a27898: entered allmulticast mode
+[  +0.000079] veth6a27898: entered promiscuous mode
+[  +0.039234] eth0: renamed from veth7ddb95e
+[  +0.000431] br-fbe0ee618d9c: port 1(veth6a27898) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth6a27898) entered forwarding state
+[  +5.863051] br-fbe0ee618d9c: port 2(vethc019ed4) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 2(vethc019ed4) entered disabled state
+[  +0.000010] vethc019ed4: entered allmulticast mode
+[  +0.000080] vethc019ed4: entered promiscuous mode
+[  +0.039594] eth0: renamed from veth25054df
+[  +0.000426] br-fbe0ee618d9c: port 2(vethc019ed4) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 2(vethc019ed4) entered forwarding state
+[Dec23 17:48] docker0: port 4(veth31cdb3b) entered blocking state
+[  +0.000024] docker0: port 4(veth31cdb3b) entered disabled state
+[  +0.000044] veth31cdb3b: entered allmulticast mode
+[  +0.000417] veth31cdb3b: entered promiscuous mode
+[  +0.208540] eth0: renamed from veth6b9d479
+[  +0.000705] docker0: port 4(veth31cdb3b) entered blocking state
+[  +0.000008] docker0: port 4(veth31cdb3b) entered forwarding state
+[Dec23 17:49] docker0: port 4(veth31cdb3b) entered disabled state
+[  +0.000344] veth6b9d479: renamed from eth0
+[  +0.123560] docker0: port 4(veth31cdb3b) entered disabled state
+[  +0.001157] veth31cdb3b (unregistering): left allmulticast mode
+[  +0.000010] veth31cdb3b (unregistering): left promiscuous mode
+[  +0.000007] docker0: port 4(veth31cdb3b) entered disabled state
+[  +2.491743] br-fbe0ee618d9c: port 2(vethc019ed4) entered disabled state
+[  +0.000269] veth25054df: renamed from eth0
+[  +0.087500] br-fbe0ee618d9c: port 2(vethc019ed4) entered disabled state
+[  +0.001999] vethc019ed4 (unregistering): left allmulticast mode
+[  +0.000017] vethc019ed4 (unregistering): left promiscuous mode
+[  +0.000011] br-fbe0ee618d9c: port 2(vethc019ed4) entered disabled state
+[  +0.407333] br-fbe0ee618d9c: port 2(veth204c320) entered blocking state
+[  +0.000008] br-fbe0ee618d9c: port 2(veth204c320) entered disabled state
+[  +0.000016] veth204c320: entered allmulticast mode
+[  +0.000113] veth204c320: entered promiscuous mode
+[  +0.040851] eth0: renamed from vethde9ecd4
+[  +0.000618] br-fbe0ee618d9c: port 2(veth204c320) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 2(veth204c320) entered forwarding state
+[Dec23 18:00] docker0: port 4(vethf512784) entered blocking state
+[  +0.000023] docker0: port 4(vethf512784) entered disabled state
+[  +0.000043] vethf512784: entered allmulticast mode
+[  +0.000364] vethf512784: entered promiscuous mode
+[  +0.184060] eth0: renamed from vethbc42427
+[  +0.002197] docker0: port 4(vethf512784) entered blocking state
+[  +0.000021] docker0: port 4(vethf512784) entered forwarding state
+[ +38.951278] docker0: port 4(vethf512784) entered disabled state
+[  +0.000313] vethbc42427: renamed from eth0
+[  +0.129841] docker0: port 4(vethf512784) entered disabled state
+[  +0.005581] vethf512784 (unregistering): left allmulticast mode
+[  +0.000014] vethf512784 (unregistering): left promiscuous mode
+[  +0.000019] docker0: port 4(vethf512784) entered disabled state
+[Dec23 18:01] br-fbe0ee618d9c: port 1(veth6a27898) entered disabled state
+[  +0.000328] veth7ddb95e: renamed from eth0
+[  +0.096734] br-fbe0ee618d9c: port 1(veth6a27898) entered disabled state
+[  +0.002397] veth6a27898 (unregistering): left allmulticast mode
+[  +0.000023] veth6a27898 (unregistering): left promiscuous mode
+[  +0.000014] br-fbe0ee618d9c: port 1(veth6a27898) entered disabled state
+[  +0.525446] br-fbe0ee618d9c: port 2(veth204c320) entered disabled state
+[  +0.000314] vethde9ecd4: renamed from eth0
+[  +0.079730] br-fbe0ee618d9c: port 2(veth204c320) entered disabled state
+[  +0.001369] veth204c320 (unregistering): left allmulticast mode
+[  +0.000016] veth204c320 (unregistering): left promiscuous mode
+[  +0.000010] br-fbe0ee618d9c: port 2(veth204c320) entered disabled state
+[  +0.398015] br-fbe0ee618d9c: port 1(veth337dc1a) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 1(veth337dc1a) entered disabled state
+[  +0.000010] veth337dc1a: entered allmulticast mode
+[  +0.000070] veth337dc1a: entered promiscuous mode
+[  +0.039977] eth0: renamed from veth20b4fc9
+[  +0.000507] br-fbe0ee618d9c: port 1(veth337dc1a) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth337dc1a) entered forwarding state
+[  +5.804165] br-fbe0ee618d9c: port 2(veth733769d) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 2(veth733769d) entered disabled state
+[  +0.000009] veth733769d: entered allmulticast mode
+[  +0.000082] veth733769d: entered promiscuous mode
+[  +0.062905] eth0: renamed from veth0b9f551
+[  +0.000553] br-fbe0ee618d9c: port 2(veth733769d) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(veth733769d) entered forwarding state
+[Dec23 18:45] wlan0: AP 54:ec:2f:03:d5:28 appears to change mode (expected HT, found legacy) in beacon, disconnect
+[  +0.975795] wlan0: authenticate with 54:ec:2f:03:d5:28 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001868] wlan0: send auth to 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.009108] wlan0: authenticated
+[  +0.000270] wlan0: associating to AP 54:ec:2f:03:d5:28 with corrupt beacon
+[  +0.001474] wlan0: associate with 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.016776] wlan0: RX AssocResp from 54:ec:2f:03:d5:28 (capab=0x431 status=0 aid=3)
+[  +0.004527] wlan0: associated
+[Dec23 18:54] docker0: port 4(veth4ba2a2a) entered blocking state
+[  +0.000022] docker0: port 4(veth4ba2a2a) entered disabled state
+[  +0.000047] veth4ba2a2a: entered allmulticast mode
+[  +0.000380] veth4ba2a2a: entered promiscuous mode
+[  +0.179009] eth0: renamed from veth5379ef6
+[  +0.000523] docker0: port 4(veth4ba2a2a) entered blocking state
+[  +0.000006] docker0: port 4(veth4ba2a2a) entered forwarding state
+[ +39.521906] docker0: port 4(veth4ba2a2a) entered disabled state
+[  +0.000127] veth5379ef6: renamed from eth0
+[  +0.114436] docker0: port 4(veth4ba2a2a) entered disabled state
+[  +0.002101] veth4ba2a2a (unregistering): left allmulticast mode
+[  +0.000017] veth4ba2a2a (unregistering): left promiscuous mode
+[  +0.000012] docker0: port 4(veth4ba2a2a) entered disabled state
+[  +3.132156] br-fbe0ee618d9c: port 1(veth337dc1a) entered disabled state
+[  +0.000312] veth20b4fc9: renamed from eth0
+[  +0.088886] br-fbe0ee618d9c: port 1(veth337dc1a) entered disabled state
+[  +0.001165] veth337dc1a (unregistering): left allmulticast mode
+[  +0.000011] veth337dc1a (unregistering): left promiscuous mode
+[  +0.000007] br-fbe0ee618d9c: port 1(veth337dc1a) entered disabled state
+[  +0.462382] br-fbe0ee618d9c: port 2(veth733769d) entered disabled state
+[  +0.000115] veth0b9f551: renamed from eth0
+[  +0.067860] br-fbe0ee618d9c: port 2(veth733769d) entered disabled state
+[  +0.000724] veth733769d (unregistering): left allmulticast mode
+[  +0.000009] veth733769d (unregistering): left promiscuous mode
+[  +0.000006] br-fbe0ee618d9c: port 2(veth733769d) entered disabled state
+[  +0.357033] br-fbe0ee618d9c: port 1(veth85549d3) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth85549d3) entered disabled state
+[  +0.000009] veth85549d3: entered allmulticast mode
+[  +0.000070] veth85549d3: entered promiscuous mode
+[  +0.042983] eth0: renamed from veth5bb8688
+[  +0.000540] br-fbe0ee618d9c: port 1(veth85549d3) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth85549d3) entered forwarding state
+[Dec23 18:55] br-fbe0ee618d9c: port 2(veth78987fd) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 2(veth78987fd) entered disabled state
+[  +0.000012] veth78987fd: entered allmulticast mode
+[  +0.000101] veth78987fd: entered promiscuous mode
+[  +0.040675] eth0: renamed from veth5007527
+[  +0.000566] br-fbe0ee618d9c: port 2(veth78987fd) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(veth78987fd) entered forwarding state
+[Dec23 19:21] docker0: port 4(veth5b2431f) entered blocking state
+[  +0.000030] docker0: port 4(veth5b2431f) entered disabled state
+[  +0.000065] veth5b2431f: entered allmulticast mode
+[  +0.000450] veth5b2431f: entered promiscuous mode
+[  +0.248906] eth0: renamed from vethc213444
+[  +0.000926] docker0: port 4(veth5b2431f) entered blocking state
+[  +0.000010] docker0: port 4(veth5b2431f) entered forwarding state
+[Dec23 19:22] docker0: port 4(veth5b2431f) entered disabled state
+[  +0.000131] vethc213444: renamed from eth0
+[  +0.093695] docker0: port 4(veth5b2431f) entered disabled state
+[  +0.000860] veth5b2431f (unregistering): left allmulticast mode
+[  +0.000008] veth5b2431f (unregistering): left promiscuous mode
+[  +0.000005] docker0: port 4(veth5b2431f) entered disabled state
+[  +3.085354] br-fbe0ee618d9c: port 1(veth85549d3) entered disabled state
+[  +0.000373] veth5bb8688: renamed from eth0
+[  +0.090498] br-fbe0ee618d9c: port 1(veth85549d3) entered disabled state
+[  +0.001835] veth85549d3 (unregistering): left allmulticast mode
+[  +0.000015] veth85549d3 (unregistering): left promiscuous mode
+[  +0.000012] br-fbe0ee618d9c: port 1(veth85549d3) entered disabled state
+[  +0.462282] br-fbe0ee618d9c: port 2(veth78987fd) entered disabled state
+[  +0.000346] veth5007527: renamed from eth0
+[  +0.103584] br-fbe0ee618d9c: port 2(veth78987fd) entered disabled state
+[  +0.001858] veth78987fd (unregistering): left allmulticast mode
+[  +0.000016] veth78987fd (unregistering): left promiscuous mode
+[  +0.000011] br-fbe0ee618d9c: port 2(veth78987fd) entered disabled state
+[  +0.343956] br-fbe0ee618d9c: port 1(vethef6ddfd) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 1(vethef6ddfd) entered disabled state
+[  +0.000011] vethef6ddfd: entered allmulticast mode
+[  +0.000091] vethef6ddfd: entered promiscuous mode
+[  +0.039293] eth0: renamed from veth0623cd5
+[  +0.000513] br-fbe0ee618d9c: port 1(vethef6ddfd) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(vethef6ddfd) entered forwarding state
+[  +5.812820] br-fbe0ee618d9c: port 2(vethe44617a) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 2(vethe44617a) entered disabled state
+[  +0.000010] vethe44617a: entered allmulticast mode
+[  +0.000083] vethe44617a: entered promiscuous mode
+[  +0.037559] eth0: renamed from veth156d5ef
+[  +0.000528] br-fbe0ee618d9c: port 2(vethe44617a) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 2(vethe44617a) entered forwarding state
+[Dec23 19:23] br-fbe0ee618d9c: port 1(vethef6ddfd) entered disabled state
+[  +0.001441] veth0623cd5: renamed from eth0
+[  +0.103676] br-fbe0ee618d9c: port 1(vethef6ddfd) entered disabled state
+[  +0.001744] vethef6ddfd (unregistering): left allmulticast mode
+[  +0.000013] vethef6ddfd (unregistering): left promiscuous mode
+[  +0.000009] br-fbe0ee618d9c: port 1(vethef6ddfd) entered disabled state
+[  +0.381612] br-fbe0ee618d9c: port 1(veth9143c9e) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth9143c9e) entered disabled state
+[  +0.000011] veth9143c9e: entered allmulticast mode
+[  +0.000081] veth9143c9e: entered promiscuous mode
+[  +0.045667] eth0: renamed from veth2c3f2e4
+[  +0.000464] br-fbe0ee618d9c: port 1(veth9143c9e) entered blocking state
+[  +0.000004] br-fbe0ee618d9c: port 1(veth9143c9e) entered forwarding state
+[Dec23 19:25] br-fbe0ee618d9c: port 1(veth9143c9e) entered disabled state
+[  +0.000318] veth2c3f2e4: renamed from eth0
+[  +0.089972] br-fbe0ee618d9c: port 1(veth9143c9e) entered disabled state
+[  +0.001122] veth9143c9e (unregistering): left allmulticast mode
+[  +0.000011] veth9143c9e (unregistering): left promiscuous mode
+[  +0.000008] br-fbe0ee618d9c: port 1(veth9143c9e) entered disabled state
+[  +0.368019] br-fbe0ee618d9c: port 1(vethf75bb22) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(vethf75bb22) entered disabled state
+[  +0.000010] vethf75bb22: entered allmulticast mode
+[  +0.000072] vethf75bb22: entered promiscuous mode
+[  +0.040542] eth0: renamed from vethdf78060
+[  +0.000459] br-fbe0ee618d9c: port 1(vethf75bb22) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(vethf75bb22) entered forwarding state
+[Dec23 19:29] docker0: port 4(vethebd3374) entered blocking state
+[  +0.000006] docker0: port 4(vethebd3374) entered disabled state
+[  +0.000009] vethebd3374: entered allmulticast mode
+[  +0.000077] vethebd3374: entered promiscuous mode
+[  +0.027659] eth0: renamed from veth7651b11
+[  +0.000582] docker0: port 4(vethebd3374) entered blocking state
+[  +0.000006] docker0: port 4(vethebd3374) entered forwarding state
+[  +0.626205] docker0: port 4(vethebd3374) entered disabled state
+[  +0.000367] veth7651b11: renamed from eth0
+[  +0.088640] docker0: port 4(vethebd3374) entered disabled state
+[  +0.000981] vethebd3374 (unregistering): left allmulticast mode
+[  +0.000008] vethebd3374 (unregistering): left promiscuous mode
+[  +0.000006] docker0: port 4(vethebd3374) entered disabled state
+[  +0.406202] docker0: port 4(vethaa1b057) entered blocking state
+[  +0.000007] docker0: port 4(vethaa1b057) entered disabled state
+[  +0.000010] vethaa1b057: entered allmulticast mode
+[  +0.000096] vethaa1b057: entered promiscuous mode
+[  +0.024613] eth0: renamed from vethb58da3c
+[  +0.000626] docker0: port 4(vethaa1b057) entered blocking state
+[  +0.000005] docker0: port 4(vethaa1b057) entered forwarding state
+[  +0.641790] docker0: port 4(vethaa1b057) entered disabled state
+[  +0.000092] vethb58da3c: renamed from eth0
+[  +0.093267] docker0: port 4(vethaa1b057) entered disabled state
+[  +0.000716] vethaa1b057 (unregistering): left allmulticast mode
+[  +0.000007] vethaa1b057 (unregistering): left promiscuous mode
+[  +0.000006] docker0: port 4(vethaa1b057) entered disabled state
+[  +4.701404] docker0: port 4(vethf766d1b) entered blocking state
+[  +0.000005] docker0: port 4(vethf766d1b) entered disabled state
+[  +0.000009] vethf766d1b: entered allmulticast mode
+[  +0.000079] vethf766d1b: entered promiscuous mode
+[  +0.025311] eth0: renamed from vethe572d7c
+[  +0.000661] docker0: port 4(vethf766d1b) entered blocking state
+[  +0.000006] docker0: port 4(vethf766d1b) entered forwarding state
+[  +0.595709] docker0: port 4(vethf766d1b) entered disabled state
+[  +0.000105] vethe572d7c: renamed from eth0
+[  +0.068181] docker0: port 4(vethf766d1b) entered disabled state
+[  +0.000765] vethf766d1b (unregistering): left allmulticast mode
+[  +0.000008] vethf766d1b (unregistering): left promiscuous mode
+[  +0.000006] docker0: port 4(vethf766d1b) entered disabled state
+[  +0.464855] docker0: port 4(veth2b9ca91) entered blocking state
+[  +0.000005] docker0: port 4(veth2b9ca91) entered disabled state
+[  +0.000009] veth2b9ca91: entered allmulticast mode
+[  +0.000068] veth2b9ca91: entered promiscuous mode
+[  +0.027856] eth0: renamed from veth19e675b
+[  +0.000543] docker0: port 4(veth2b9ca91) entered blocking state
+[  +0.000004] docker0: port 4(veth2b9ca91) entered forwarding state
+[  +0.604817] docker0: port 4(veth2b9ca91) entered disabled state
+[  +0.000177] veth19e675b: renamed from eth0
+[  +0.081792] docker0: port 4(veth2b9ca91) entered disabled state
+[  +0.001683] veth2b9ca91 (unregistering): left allmulticast mode
+[  +0.000015] veth2b9ca91 (unregistering): left promiscuous mode
+[  +0.000011] docker0: port 4(veth2b9ca91) entered disabled state
+[  +4.841804] docker0: port 4(vethffea9d6) entered blocking state
+[  +0.000005] docker0: port 4(vethffea9d6) entered disabled state
+[  +0.000009] vethffea9d6: entered allmulticast mode
+[  +0.000077] vethffea9d6: entered promiscuous mode
+[  +0.029032] eth0: renamed from vethf51fd3c
+[  +0.000556] docker0: port 4(vethffea9d6) entered blocking state
+[  +0.000004] docker0: port 4(vethffea9d6) entered forwarding state
+[  +0.897734] docker0: port 4(vethffea9d6) entered disabled state
+[  +0.000287] vethf51fd3c: renamed from eth0
+[  +0.120804] docker0: port 4(vethffea9d6) entered disabled state
+[  +0.001364] vethffea9d6 (unregistering): left allmulticast mode
+[  +0.000018] vethffea9d6 (unregistering): left promiscuous mode
+[  +0.000011] docker0: port 4(vethffea9d6) entered disabled state
+[Dec23 19:36] docker0: port 4(vethe08685b) entered blocking state
+[  +0.000022] docker0: port 4(vethe08685b) entered disabled state
+[  +0.000056] vethe08685b: entered allmulticast mode
+[  +0.000402] vethe08685b: entered promiscuous mode
+[  +0.171094] eth0: renamed from veth6f15932
+[  +0.001913] docker0: port 4(vethe08685b) entered blocking state
+[  +0.000021] docker0: port 4(vethe08685b) entered forwarding state
+[Dec23 19:37] docker0: port 4(vethe08685b) entered disabled state
+[  +0.000089] veth6f15932: renamed from eth0
+[  +0.082984] docker0: port 4(vethe08685b) entered disabled state
+[  +0.000435] vethe08685b (unregistering): left allmulticast mode
+[  +0.000005] vethe08685b (unregistering): left promiscuous mode
+[  +0.000003] docker0: port 4(vethe08685b) entered disabled state
+[  +3.171294] br-fbe0ee618d9c: port 1(vethf75bb22) entered disabled state
+[  +0.001332] vethdf78060: renamed from eth0
+[  +0.075469] br-fbe0ee618d9c: port 1(vethf75bb22) entered disabled state
+[  +0.001460] vethf75bb22 (unregistering): left allmulticast mode
+[  +0.000010] vethf75bb22 (unregistering): left promiscuous mode
+[  +0.000008] br-fbe0ee618d9c: port 1(vethf75bb22) entered disabled state
+[  +0.493875] br-fbe0ee618d9c: port 2(vethe44617a) entered disabled state
+[  +0.000226] veth156d5ef: renamed from eth0
+[  +0.084302] br-fbe0ee618d9c: port 2(vethe44617a) entered disabled state
+[  +0.001190] vethe44617a (unregistering): left allmulticast mode
+[  +0.000010] vethe44617a (unregistering): left promiscuous mode
+[  +0.000008] br-fbe0ee618d9c: port 2(vethe44617a) entered disabled state
+[  +0.296658] br-fbe0ee618d9c: port 1(veth1467872) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth1467872) entered disabled state
+[  +0.000010] veth1467872: entered allmulticast mode
+[  +0.000071] veth1467872: entered promiscuous mode
+[  +0.039770] eth0: renamed from vethbc2bdef
+[  +0.000509] br-fbe0ee618d9c: port 1(veth1467872) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth1467872) entered forwarding state
+[  +5.702664] br-fbe0ee618d9c: port 2(vethc921b1e) entered blocking state
+[  +0.000009] br-fbe0ee618d9c: port 2(vethc921b1e) entered disabled state
+[  +0.000015] vethc921b1e: entered allmulticast mode
+[  +0.000118] vethc921b1e: entered promiscuous mode
+[  +0.039452] eth0: renamed from veth6037209
+[  +0.000576] br-fbe0ee618d9c: port 2(vethc921b1e) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(vethc921b1e) entered forwarding state
+[Dec23 19:39] wlan0: AP 54:ec:2f:03:d5:28 appears to change mode (expected HT, found legacy) in beacon, disconnect
+[  +0.988049] wlan0: authenticate with 54:ec:2f:03:d5:28 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001487] wlan0: send auth to 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.146149] wlan0: send auth to 54:ec:2f:03:d5:28 (try 2/3)
+[  +0.003395] wlan0: authenticated
+[  +0.000598] wlan0: associate with 54:ec:2f:03:d5:28 (try 1/3)
+[  +0.008305] wlan0: RX AssocResp from 54:ec:2f:03:d5:28 (capab=0x431 status=0 aid=3)
+[  +0.009179] wlan0: associated
+[Dec23 19:42] audit: type=1400 audit(1798022603.891:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name="libreoffice-oosplash" pid=2762503 comm="apparmor_parser"
+[  +0.036015] audit: type=1400 audit(1798022603.927:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name="libreoffice-senddoc" pid=2762509 comm="apparmor_parser"
+[  +1.534837] audit: type=1400 audit(1798022605.463:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="libreoffice-soffice" pid=2762515 comm="apparmor_parser"
+[  +0.000512] audit: type=1400 audit(1798022605.463:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="libreoffice-soffice//gpg" pid=2762515 comm="apparmor_parser"
+[  +0.030448] audit: type=1400 audit(1798022605.491:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="libreoffice-xpdfimport" pid=2762551 comm="apparmor_parser"
+[Dec23 19:43] audit: type=1400 audit(1798022677.632:9): apparmor="ALLOWED" operation="open" class="file" profile="libreoffice-soffice" name="/etc/dconf/profile/user" pid=2766645 comm="soffice.bin" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+[  +0.000092] audit: type=1400 audit(1798022677.632:10): apparmor="ALLOWED" operation="open" class="file" profile="libreoffice-soffice" name="/etc/dconf/db/local" pid=2766645 comm="soffice.bin" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+[  +0.467627] audit: type=1400 audit(1798022678.100:11): apparmor="ALLOWED" operation="open" class="file" profile="libreoffice-soffice" name="/etc/dconf/profile/user" pid=2766658 comm="soffice.bin" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+[  +0.000087] audit: type=1400 audit(1798022678.100:12): apparmor="ALLOWED" operation="open" class="file" profile="libreoffice-soffice" name="/etc/dconf/db/local" pid=2766658 comm="soffice.bin" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+[  +0.546195] audit: type=1400 audit(1798022678.648:13): apparmor="ALLOWED" operation="open" class="file" profile="libreoffice-soffice" name="/etc/ssl/kali.cnf" pid=2766658 comm="soffice.bin" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+[Dec23 20:08] br-fbe0ee618d9c: port 1(veth1467872) entered disabled state
+[  +0.000204] vethbc2bdef: renamed from eth0
+[  +0.088806] br-fbe0ee618d9c: port 1(veth1467872) entered disabled state
+[  +0.000851] veth1467872 (unregistering): left allmulticast mode
+[  +0.000009] veth1467872 (unregistering): left promiscuous mode
+[  +0.000006] br-fbe0ee618d9c: port 1(veth1467872) entered disabled state
+[  +0.332224] br-fbe0ee618d9c: port 1(veth09d09c8) entered blocking state
+[  +0.000008] br-fbe0ee618d9c: port 1(veth09d09c8) entered disabled state
+[  +0.000020] veth09d09c8: entered allmulticast mode
+[  +0.000133] veth09d09c8: entered promiscuous mode
+[  +0.042793] eth0: renamed from veth0ab292d
+[  +0.000511] br-fbe0ee618d9c: port 1(veth09d09c8) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth09d09c8) entered forwarding state
+[Dec23 20:15] docker0: port 4(veth094d84b) entered blocking state
+[  +0.000025] docker0: port 4(veth094d84b) entered disabled state
+[  +0.000054] veth094d84b: entered allmulticast mode
+[  +0.000435] veth094d84b: entered promiscuous mode
+[  +0.391727] eth0: renamed from vethf0c20cd
+[  +0.002294] docker0: port 4(veth094d84b) entered blocking state
+[  +0.000022] docker0: port 4(veth094d84b) entered forwarding state
+[Dec23 20:16] docker0: port 4(veth094d84b) entered disabled state
+[  +0.000095] vethf0c20cd: renamed from eth0
+[  +0.095442] docker0: port 4(veth094d84b) entered disabled state
+[  +0.000750] veth094d84b (unregistering): left allmulticast mode
+[  +0.000008] veth094d84b (unregistering): left promiscuous mode
+[  +0.000006] docker0: port 4(veth094d84b) entered disabled state
+[  +2.965516] br-fbe0ee618d9c: port 1(veth09d09c8) entered disabled state
+[  +0.000266] veth0ab292d: renamed from eth0
+[  +0.073538] br-fbe0ee618d9c: port 1(veth09d09c8) entered disabled state
+[  +0.000880] veth09d09c8 (unregistering): left allmulticast mode
+[  +0.000011] veth09d09c8 (unregistering): left promiscuous mode
+[  +0.000008] br-fbe0ee618d9c: port 1(veth09d09c8) entered disabled state
+[  +0.437100] br-fbe0ee618d9c: port 2(vethc921b1e) entered disabled state
+[  +0.000100] veth6037209: renamed from eth0
+[  +0.077492] br-fbe0ee618d9c: port 2(vethc921b1e) entered disabled state
+[  +0.000500] vethc921b1e (unregistering): left allmulticast mode
+[  +0.000004] vethc921b1e (unregistering): left promiscuous mode
+[  +0.000003] br-fbe0ee618d9c: port 2(vethc921b1e) entered disabled state
+[  +0.339668] br-fbe0ee618d9c: port 1(veth6e03d4b) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(veth6e03d4b) entered disabled state
+[  +0.000011] veth6e03d4b: entered allmulticast mode
+[  +0.000080] veth6e03d4b: entered promiscuous mode
+[  +0.039663] eth0: renamed from veth9fc5f5b
+[  +0.000473] br-fbe0ee618d9c: port 1(veth6e03d4b) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth6e03d4b) entered forwarding state
+[  +6.310207] br-fbe0ee618d9c: port 2(vethb9512ae) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 2(vethb9512ae) entered disabled state
+[  +0.000010] vethb9512ae: entered allmulticast mode
+[  +0.000077] vethb9512ae: entered promiscuous mode
+[  +0.041059] eth0: renamed from vethd5b70f5
+[  +0.000510] br-fbe0ee618d9c: port 2(vethb9512ae) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 2(vethb9512ae) entered forwarding state
+[Dec23 20:34] br-fbe0ee618d9c: port 1(veth6e03d4b) entered disabled state
+[  +0.000286] veth9fc5f5b: renamed from eth0
+[  +0.087740] br-fbe0ee618d9c: port 1(veth6e03d4b) entered disabled state
+[  +0.002035] veth6e03d4b (unregistering): left allmulticast mode
+[  +0.000021] veth6e03d4b (unregistering): left promiscuous mode
+[  +0.000015] br-fbe0ee618d9c: port 1(veth6e03d4b) entered disabled state
+[  +0.338530] br-fbe0ee618d9c: port 1(vethbdcb9e6) entered blocking state
+[  +0.000008] br-fbe0ee618d9c: port 1(vethbdcb9e6) entered disabled state
+[  +0.000014] vethbdcb9e6: entered allmulticast mode
+[  +0.000097] vethbdcb9e6: entered promiscuous mode
+[  +0.046755] eth0: renamed from veth516c431
+[  +0.000445] br-fbe0ee618d9c: port 1(vethbdcb9e6) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(vethbdcb9e6) entered forwarding state
+[Dec23 20:42] br-fbe0ee618d9c: port 1(vethbdcb9e6) entered disabled state
+[  +0.000156] veth516c431: renamed from eth0
+[  +0.100099] br-fbe0ee618d9c: port 1(vethbdcb9e6) entered disabled state
+[  +0.005381] vethbdcb9e6 (unregistering): left allmulticast mode
+[  +0.000016] vethbdcb9e6 (unregistering): left promiscuous mode
+[  +0.000016] br-fbe0ee618d9c: port 1(vethbdcb9e6) entered disabled state
+[  +0.526556] br-fbe0ee618d9c: port 1(vethbb34c40) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(vethbb34c40) entered disabled state
+[  +0.000021] vethbb34c40: entered allmulticast mode
+[  +0.000111] vethbb34c40: entered promiscuous mode
+[  +0.041786] eth0: renamed from veth87563c4
+[  +0.000554] br-fbe0ee618d9c: port 1(vethbb34c40) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(vethbb34c40) entered forwarding state
+[Dec23 21:20] br-fbe0ee618d9c: port 1(vethbb34c40) entered disabled state
+[  +0.000337] veth87563c4: renamed from eth0
+[  +0.076569] br-fbe0ee618d9c: port 1(vethbb34c40) entered disabled state
+[  +0.001792] vethbb34c40 (unregistering): left allmulticast mode
+[  +0.000020] vethbb34c40 (unregistering): left promiscuous mode
+[  +0.000013] br-fbe0ee618d9c: port 1(vethbb34c40) entered disabled state
+[  +0.357954] br-fbe0ee618d9c: port 1(vethfff299a) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 1(vethfff299a) entered disabled state
+[  +0.000011] vethfff299a: entered allmulticast mode
+[  +0.000090] vethfff299a: entered promiscuous mode
+[  +0.038978] eth0: renamed from veth4883792
+[  +0.000575] br-fbe0ee618d9c: port 1(vethfff299a) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(vethfff299a) entered forwarding state
+[ +40.175234] wlan0: deauthenticating from 54:ec:2f:03:d5:28 by local choice (Reason: 3=DEAUTH_LEAVING)
+[  +0.354629] PM: hibernation: hibernation entry
+[  +0.055396] Filesystems sync: 0.039 seconds
+[  +0.000300] Freezing user space processes
+[  +0.002136] Freezing user space processes completed (elapsed 0.002 seconds)
+[  +0.000005] OOM killer disabled.
+[  +0.000099] PM: hibernation: Marking nosave pages: [mem 0x00000000-0x00000fff]
+[  +0.000003] PM: hibernation: Marking nosave pages: [mem 0x00058000-0x00058fff]
+[  +0.000002] PM: hibernation: Marking nosave pages: [mem 0x0009e000-0x000fffff]
+[  +0.000003] PM: hibernation: Marking nosave pages: [mem 0x7187f000-0x71880fff]
+[  +0.000001] PM: hibernation: Marking nosave pages: [mem 0x73a68000-0x74367fff]
+[  +0.000031] PM: hibernation: Marking nosave pages: [mem 0x7a207000-0x7a20cfff]
+[  +0.000002] PM: hibernation: Marking nosave pages: [mem 0x8a57e000-0x8cffdfff]
+[  +0.000139] PM: hibernation: Marking nosave pages: [mem 0x8cfff000-0xffffffff]
+[  +0.000157] PM: hibernation: Basic memory bitmaps created
+[  +0.003433] PM: hibernation: Preallocating image memory
+[Dec23 21:21] PM: hibernation: Allocated 1567688 pages for snapshot
+[  +0.000004] PM: hibernation: Allocated 6270752 kbytes in 16.18 seconds (387.56 MB/s)
+[  +0.000004] Freezing remaining freezable tasks
+[  +0.177979] Freezing remaining freezable tasks completed (elapsed 0.177 seconds)
+[  +0.936971] printk: Suspending console(s) (use no_console_suspend to debug)
+[  +0.239974] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.126479] nouveau 0000:01:00.0: Enabling HDA controller
+[  +0.703856] ACPI: PM: Preparing to enter system sleep state S4
+[  +0.013416] ACPI: PM: Saving platform NVS memory
+[  +0.019002] Disabling non-boot CPUs ...
+[  +0.001628] smpboot: CPU 7 is now offline
+[  +0.002553] smpboot: CPU 6 is now offline
+[  +0.002079] smpboot: CPU 5 is now offline
+[  +0.002299] smpboot: CPU 4 is now offline
+[  +0.002457] smpboot: CPU 3 is now offline
+[  +0.002064] smpboot: CPU 2 is now offline
+[  +0.002060] smpboot: CPU 1 is now offline
+[  +0.312285] PM: hibernation: Normal pages needed: 1447649 + 1024, available pages: 2716537
+[  -0.309858] ACPI: PM: Restoring platform NVS memory
+[  +0.005449] Enabling non-boot CPUs ...
+[  +0.000035] smpboot: Booting Node 0 Processor 1 APIC 0x2
+[  +0.001056] CPU1 is up
+[  +0.000027] smpboot: Booting Node 0 Processor 2 APIC 0x4
+[  +0.001083] CPU2 is up
+[  +0.000022] smpboot: Booting Node 0 Processor 3 APIC 0x6
+[  +0.001253] CPU3 is up
+[  +0.000021] smpboot: Booting Node 0 Processor 4 APIC 0x1
+[  +0.001231] CPU4 is up
+[  +0.000025] smpboot: Booting Node 0 Processor 5 APIC 0x3
+[  +0.001127] CPU5 is up
+[  +0.000020] smpboot: Booting Node 0 Processor 6 APIC 0x5
+[  +0.001206] CPU6 is up
+[  +0.000021] smpboot: Booting Node 0 Processor 7 APIC 0x7
+[  +0.001230] CPU7 is up
+[  +0.012444] ACPI: PM: Waking up from system sleep state S4
+[  +0.004347] pcieport 0000:00:1c.4: Intel SPT PCH root port ACS workaround enabled
+[  +0.000044] pcieport 0000:00:1c.7: Intel SPT PCH root port ACS workaround enabled
+[  +0.001907] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.220662] usb usb1: root hub lost power or was reset
+[  +0.000005] usb usb2: root hub lost power or was reset
+[  +0.003838] i915 0000:00:02.0: vgaarb: VGA decodes changed: olddecodes=io,decodes=io:owns=io+mem
+[  +0.004190] nvme nvme0: D3 entry latency set to 8 seconds
+[  +0.002455] iwlwifi 0000:03:00.0: RF_KILL bit toggled to enable radio.
+[  +0.010025] nvme nvme0: 8/0/0 default/read/poll queues
+[  +0.003567] nouveau 0000:01:00.0: fifo: fault 01 [WRITE] at 00000000002ed000 engine 05 [BAR2] client 08 [HUB/HOST_CPU_NB] reason 02 [PTE] on channel -1 [007febf000 unknown]
+[  +0.259328] usb 1-6: reset high-speed USB device number 3 using xhci_hcd
+[  +0.039947] ata3: SATA link up 6.0 Gbps (SStatus 133 SControl 300)
+[  +0.003423] sd 2:0:0:0: [sda] Starting disk
+[  +0.002093] ata3.00: configured for UDMA/133
+[  +0.092063] usb 1-5: WARN: invalid context state for evaluate context command.
+[  +0.118974] usb 1-5: reset full-speed USB device number 2 using xhci_hcd
+[  +0.141194] PM: hibernation: Basic memory bitmaps freed
+[  +0.000124] mei_hdcp 0000:00:16.0-b638ab7e-94e2-4ea2-a552-d1c54b627f04: bound 0000:00:02.0 (ops i915_hdcp_ops [i915])
+[  +0.001061] OOM killer enabled.
+[  +0.000005] Restarting tasks: Starting
+[  +0.000104] usb 1-7: USB disconnect, device number 41
+[  +0.003012] Restarting tasks: Done
+[  +0.000011] efivarfs: resyncing variable state
+[  +0.000922] Bluetooth: hci0: Bootloader revision 0.0 build 26 week 38 2015
+[  +0.003417] Bluetooth: hci0: Device revision is 16
+[  +0.000008] Bluetooth: hci0: Secure boot is enabled
+[  +0.000003] Bluetooth: hci0: OTP lock is enabled
+[  +0.000002] Bluetooth: hci0: API lock is enabled
+[  +0.000002] Bluetooth: hci0: Debug lock is disabled
+[  +0.000002] Bluetooth: hci0: Minimum firmware build 1 week 10 2014
+[  +0.003002] Bluetooth: hci0: Found device firmware: intel/ibt-12-16.sfi
+[  +0.001646] rtsx_usb_ms rtsx_usb_ms.2.auto: Runtime PM usage count underflow!
+[  +0.099089] efivarfs: finished resyncing variable state
+[  +0.000499] PM: hibernation: hibernation exit
+[  +0.033307] usb 1-7: new high-speed USB device number 43 using xhci_hcd
+[  +0.140378] usb 1-7: New USB device found, idVendor=0bda, idProduct=0129, bcdDevice=39.60
+[  +0.000008] usb 1-7: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[  +0.000003] usb 1-7: Product: USB2.0-CRW
+[  +0.000003] usb 1-7: Manufacturer: Generic
+[  +0.000002] usb 1-7: SerialNumber: 20100201396000000
+[  +0.004434] usb 1-8: USB disconnect, device number 42
+[  +0.123179] usb 1-8: new full-speed USB device number 44 using xhci_hcd
+[  +0.137979] usb 1-8: New USB device found, idVendor=04f3, idProduct=0c1a, bcdDevice= 1.42
+[  +0.000008] usb 1-8: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[  +0.000003] usb 1-8: Product: ELAN:Fingerprint
+[  +0.000003] usb 1-8: Manufacturer: ELAN
+[  +0.668532] wlan0: authenticate with c0:c9:e3:73:08:76 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001368] wlan0: send auth to c0:c9:e3:73:08:76 (try 1/3)
+[  +0.023026] wlan0: authenticated
+[  +0.001073] wlan0: associate with c0:c9:e3:73:08:76 (try 1/3)
+[  +0.085957] wlan0: RX AssocResp from c0:c9:e3:73:08:76 (capab=0x1431 status=0 aid=4)
+[  +0.015140] wlan0: associated
+[  +0.084358] wlan0: Limiting TX power to 20 (20 - 0) dBm as advertised by c0:c9:e3:73:08:76
+[  +0.061612] Bluetooth: hci0: Waiting for firmware download to complete
+[  +0.000462] Bluetooth: hci0: Firmware loaded in 1447336 usecs
+[  +0.000018] Bluetooth: hci0: Waiting for device to boot
+[  +0.012001] Bluetooth: hci0: Device booted in 11732 usecs
+[  +0.000013] Bluetooth: hci0: Found Intel DDC parameters: intel/ibt-12-16.ddc
+[  +0.003982] Bluetooth: hci0: Applying Intel DDC parameters completed
+[  +0.001004] Bluetooth: hci0: Firmware revision 0.1 build 19 week 44 2021
+[  +0.001996] Bluetooth: hci0: Reading supported features failed (-16)
+[  +0.000007] Bluetooth: hci0: Error reading debug features
+[  +0.000005] Bluetooth: hci0: HCI LE Coded PHY feature bit is set, but its usage is not supported.
+[  +0.078333] Bluetooth: MGMT ver 1.23
+[Dec23 21:28] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000004] iwlwifi 0000:03:00.0: missed_beacons:19, missed_beacons_since_rx:1
+[  +0.102379] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000004] iwlwifi 0000:03:00.0: missed_beacons:20, missed_beacons_since_rx:1
+[  +0.102628] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000005] iwlwifi 0000:03:00.0: missed_beacons:21, missed_beacons_since_rx:1
+[  +0.102100] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000006] iwlwifi 0000:03:00.0: missed_beacons:22, missed_beacons_since_rx:1
+[  +0.102750] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000005] iwlwifi 0000:03:00.0: missed_beacons:23, missed_beacons_since_rx:1
+[  +0.102126] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000005] iwlwifi 0000:03:00.0: missed_beacons:24, missed_beacons_since_rx:1
+[  +0.102312] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000006] iwlwifi 0000:03:00.0: missed_beacons:25, missed_beacons_since_rx:1
+[  +0.102423] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000005] iwlwifi 0000:03:00.0: missed_beacons:26, missed_beacons_since_rx:1
+[  +0.102269] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000005] iwlwifi 0000:03:00.0: missed_beacons:27, missed_beacons_since_rx:1
+[  +0.102613] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000004] iwlwifi 0000:03:00.0: missed_beacons:28, missed_beacons_since_rx:1
+[  +0.102279] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000005] iwlwifi 0000:03:00.0: missed_beacons:29, missed_beacons_since_rx:1
+[  +0.104367] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000005] iwlwifi 0000:03:00.0: missed_beacons:30, missed_beacons_since_rx:1
+[  +0.101336] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000005] iwlwifi 0000:03:00.0: missed_beacons:31, missed_beacons_since_rx:1
+[  +0.105413] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000004] iwlwifi 0000:03:00.0: missed_beacons:32, missed_beacons_since_rx:1
+[  +3.375387] wlan0: Connection to AP c0:c9:e3:73:08:76 lost
+[  +0.309215] wlan0: authenticate with 50:d4:f7:84:3a:c6 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001533] wlan0: send auth to 50:d4:f7:84:3a:c6 (try 1/3)
+[  +0.013127] wlan0: authenticated
+[  +0.002775] wlan0: associate with 50:d4:f7:84:3a:c6 (try 1/3)
+[  +0.063324] wlan0: RX AssocResp from 50:d4:f7:84:3a:c6 (capab=0x1431 status=0 aid=1)
+[  +0.016896] wlan0: associated
+[  +0.000042] wlan0: Limiting TX power to 30 (30 - 0) dBm as advertised by 50:d4:f7:84:3a:c6
+[Dec23 21:32] iwlwifi 0000:03:00.0: missed beacons exceeds threshold, but receiving data. Stay connected, Expect bugs.
+[  +0.000017] iwlwifi 0000:03:00.0: missed_beacons:19, missed_beacons_since_rx:3
+[  +0.102143] wlan0: Connection to AP 50:d4:f7:84:3a:c6 lost
+[  +0.323313] wlan0: authenticate with c0:c9:e3:73:08:76 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001545] wlan0: send auth to c0:c9:e3:73:08:76 (try 1/3)
+[  +0.011047] wlan0: authenticated
+[  +0.002680] wlan0: associate with c0:c9:e3:73:08:76 (try 1/3)
+[  +0.069302] wlan0: RX AssocResp from c0:c9:e3:73:08:76 (capab=0x1431 status=0 aid=4)
+[  +0.012992] wlan0: associated
+[  +0.177885] wlan0: Limiting TX power to 20 (20 - 0) dBm as advertised by c0:c9:e3:73:08:76
+[Dec23 21:51] systemd-sslh-generator: Configuration directory '/etc/sslh/' does not exist! No units generated.
+[  +0.934664] systemd-sslh-generator: Configuration directory '/etc/sslh/' does not exist! No units generated.
+[  +0.920048] tun: Universal TUN/TAP device driver, 1.6
+[Dec23 21:55] systemd-journald[366]: Time jumped backwards, rotating.
+[Dec23 22:16] wlan0: disconnect from AP c0:c9:e3:73:08:76 for new auth to 50:d4:f7:84:3a:c6
+[  +0.092563] wlan0: authenticate with 50:d4:f7:84:3a:c6 (local address=d4:6d:6d:ea:4f:98)
+[  +0.001556] wlan0: send auth to 50:d4:f7:84:3a:c6 (try 1/3)
+[  +0.018674] wlan0: authenticated
+[  +0.001454] wlan0: associate with 50:d4:f7:84:3a:c6 (try 1/3)
+[  +0.064282] wlan0: RX ReassocResp from 50:d4:f7:84:3a:c6 (capab=0x1431 status=0 aid=2)
+[  +0.020214] wlan0: associated
+[  +0.079588] wlan0: Limiting TX power to 30 (30 - 0) dBm as advertised by 50:d4:f7:84:3a:c6
+[Dec23 22:28] docker0: port 4(veth3daaf76) entered blocking state
+[  +0.000007] docker0: port 4(veth3daaf76) entered disabled state
+[  +0.000013] veth3daaf76: entered allmulticast mode
+[  +0.000144] veth3daaf76: entered promiscuous mode
+[  +0.168660] eth0: renamed from veth9cf859e
+[  +0.001951] docker0: port 4(veth3daaf76) entered blocking state
+[  +0.000008] docker0: port 4(veth3daaf76) entered forwarding state
+[Dec23 22:29] docker0: port 4(veth3daaf76) entered disabled state
+[  +0.000403] veth9cf859e: renamed from eth0
+[  +0.084365] docker0: port 4(veth3daaf76) entered disabled state
+[  +0.000683] veth3daaf76 (unregistering): left allmulticast mode
+[  +0.000007] veth3daaf76 (unregistering): left promiscuous mode
+[  +0.000005] docker0: port 4(veth3daaf76) entered disabled state
+[  +3.714404] br-fbe0ee618d9c: port 1(vethfff299a) entered disabled state
+[  +0.001612] veth4883792: renamed from eth0
+[  +0.096858] br-fbe0ee618d9c: port 1(vethfff299a) entered disabled state
+[  +0.002448] vethfff299a (unregistering): left allmulticast mode
+[  +0.000021] vethfff299a (unregistering): left promiscuous mode
+[  +0.000017] br-fbe0ee618d9c: port 1(vethfff299a) entered disabled state
+[  +0.500818] br-fbe0ee618d9c: port 2(vethb9512ae) entered disabled state
+[  +0.000113] vethd5b70f5: renamed from eth0
+[  +0.088257] br-fbe0ee618d9c: port 2(vethb9512ae) entered disabled state
+[  +0.001881] vethb9512ae (unregistering): left allmulticast mode
+[  +0.000015] vethb9512ae (unregistering): left promiscuous mode
+[  +0.000012] br-fbe0ee618d9c: port 2(vethb9512ae) entered disabled state
+[  +0.407156] br-fbe0ee618d9c: port 1(veth2870c3b) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 1(veth2870c3b) entered disabled state
+[  +0.000011] veth2870c3b: entered allmulticast mode
+[  +0.000084] veth2870c3b: entered promiscuous mode
+[  +0.041762] eth0: renamed from veth2b29d35
+[  +0.000596] br-fbe0ee618d9c: port 1(veth2870c3b) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 1(veth2870c3b) entered forwarding state
+[  +6.817362] br-fbe0ee618d9c: port 2(veth4a1c96c) entered blocking state
+[  +0.000008] br-fbe0ee618d9c: port 2(veth4a1c96c) entered disabled state
+[  +0.000012] veth4a1c96c: entered allmulticast mode
+[  +0.000088] veth4a1c96c: entered promiscuous mode
+[  +0.041109] eth0: renamed from vethf030820
+[  +0.000535] br-fbe0ee618d9c: port 2(veth4a1c96c) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(veth4a1c96c) entered forwarding state
+[Dec23 22:52] docker0: port 4(vethb4506cc) entered blocking state
+[  +0.000027] docker0: port 4(vethb4506cc) entered disabled state
+[  +0.000041] vethb4506cc: entered allmulticast mode
+[  +0.000419] vethb4506cc: entered promiscuous mode
+[  +0.163505] eth0: renamed from veth2e43956
+[  +0.000860] docker0: port 4(vethb4506cc) entered blocking state
+[  +0.000009] docker0: port 4(vethb4506cc) entered forwarding state
+[Dec23 22:53] docker0: port 4(vethb4506cc) entered disabled state
+[  +0.000300] veth2e43956: renamed from eth0
+[  +0.117395] docker0: port 4(vethb4506cc) entered disabled state
+[  +0.003117] vethb4506cc (unregistering): left allmulticast mode
+[  +0.000020] vethb4506cc (unregistering): left promiscuous mode
+[  +0.000016] docker0: port 4(vethb4506cc) entered disabled state
+[  +3.119154] br-fbe0ee618d9c: port 1(veth2870c3b) entered disabled state
+[  +0.000105] veth2b29d35: renamed from eth0
+[  +0.080276] br-fbe0ee618d9c: port 1(veth2870c3b) entered disabled state
+[  +0.000924] veth2870c3b (unregistering): left allmulticast mode
+[  +0.000005] veth2870c3b (unregistering): left promiscuous mode
+[  +0.000004] br-fbe0ee618d9c: port 1(veth2870c3b) entered disabled state
+[  +0.526168] br-fbe0ee618d9c: port 2(veth4a1c96c) entered disabled state
+[  +0.000405] vethf030820: renamed from eth0
+[  +0.080778] br-fbe0ee618d9c: port 2(veth4a1c96c) entered disabled state
+[  +0.000841] veth4a1c96c (unregistering): left allmulticast mode
+[  +0.000011] veth4a1c96c (unregistering): left promiscuous mode
+[  +0.000008] br-fbe0ee618d9c: port 2(veth4a1c96c) entered disabled state
+[  +0.387122] br-fbe0ee618d9c: port 1(vethd5784de) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 1(vethd5784de) entered disabled state
+[  +0.000010] vethd5784de: entered allmulticast mode
+[  +0.000112] vethd5784de: entered promiscuous mode
+[  +0.041192] eth0: renamed from veth7e166c7
+[  +0.000565] br-fbe0ee618d9c: port 1(vethd5784de) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(vethd5784de) entered forwarding state
+[  +5.762966] br-fbe0ee618d9c: port 2(veth2c86675) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 2(veth2c86675) entered disabled state
+[  +0.000010] veth2c86675: entered allmulticast mode
+[  +0.000104] veth2c86675: entered promiscuous mode
+[  +0.037263] eth0: renamed from vethc580fe5
+[  +0.000545] br-fbe0ee618d9c: port 2(veth2c86675) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 2(veth2c86675) entered forwarding state
+[Dec23 23:04] audit: type=1400 audit(1798041897.653:14): apparmor="ALLOWED" operation="open" class="file" profile="libreoffice-soffice" name="/etc/dconf/profile/user" pid=3359668 comm="soffice.bin" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+[  +0.000154] audit: type=1400 audit(1798041897.653:15): apparmor="ALLOWED" operation="open" class="file" profile="libreoffice-soffice" name="/etc/dconf/db/local" pid=3359668 comm="soffice.bin" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+[  +0.999770] audit: type=1400 audit(1798041898.653:16): apparmor="ALLOWED" operation="open" class="file" profile="libreoffice-soffice" name="/etc/ssl/kali.cnf" pid=3359668 comm="soffice.bin" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+[Dec23 23:36] docker0: port 4(veth4c2a988) entered blocking state
+[  +0.000006] docker0: port 4(veth4c2a988) entered disabled state
+[  +0.000012] veth4c2a988: entered allmulticast mode
+[  +0.000105] veth4c2a988: entered promiscuous mode
+[  +0.381106] eth0: renamed from vethe3fa6ba
+[  +0.002063] docker0: port 4(veth4c2a988) entered blocking state
+[  +0.000022] docker0: port 4(veth4c2a988) entered forwarding state
+[Dec23 23:37] vethe3fa6ba: renamed from eth0
+[  +0.049260] docker0: port 4(veth4c2a988) entered disabled state
+[  +0.051437] docker0: port 4(veth4c2a988) entered disabled state
+[  +0.001225] veth4c2a988 (unregistering): left allmulticast mode
+[  +0.000008] veth4c2a988 (unregistering): left promiscuous mode
+[  +0.000006] docker0: port 4(veth4c2a988) entered disabled state
+[  +4.576785] br-fbe0ee618d9c: port 1(vethd5784de) entered disabled state
+[  +0.000420] veth7e166c7: renamed from eth0
+[  +0.094413] br-fbe0ee618d9c: port 1(vethd5784de) entered disabled state
+[  +0.002090] vethd5784de (unregistering): left allmulticast mode
+[  +0.000202] vethd5784de (unregistering): left promiscuous mode
+[  +0.000019] br-fbe0ee618d9c: port 1(vethd5784de) entered disabled state
+[  +0.514032] br-fbe0ee618d9c: port 2(veth2c86675) entered disabled state
+[  +0.000107] vethc580fe5: renamed from eth0
+[  +0.054281] br-fbe0ee618d9c: port 2(veth2c86675) entered disabled state
+[  +0.000628] veth2c86675 (unregistering): left allmulticast mode
+[  +0.000005] veth2c86675 (unregistering): left promiscuous mode
+[  +0.000003] br-fbe0ee618d9c: port 2(veth2c86675) entered disabled state
+[  +0.306790] br-fbe0ee618d9c: port 1(vethf0564c1) entered blocking state
+[  +0.000005] br-fbe0ee618d9c: port 1(vethf0564c1) entered disabled state
+[  +0.000009] vethf0564c1: entered allmulticast mode
+[  +0.000088] vethf0564c1: entered promiscuous mode
+[  +0.058735] eth0: renamed from vethe9ab6ae
+[  +0.000749] br-fbe0ee618d9c: port 1(vethf0564c1) entered blocking state
+[  +0.000009] br-fbe0ee618d9c: port 1(vethf0564c1) entered forwarding state
+[  +6.790874] br-fbe0ee618d9c: port 2(veth7bd7874) entered blocking state
+[  +0.000007] br-fbe0ee618d9c: port 2(veth7bd7874) entered disabled state
+[  +0.000014] veth7bd7874: entered allmulticast mode
+[  +0.000092] veth7bd7874: entered promiscuous mode
+[  +0.040791] eth0: renamed from vethaaeab0a
+[  +0.000427] br-fbe0ee618d9c: port 2(veth7bd7874) entered blocking state
+[  +0.000006] br-fbe0ee618d9c: port 2(veth7bd7874) entered forwarding state
+[Dec23 23:47] pcieport 0000:00:1c.0: Intel SPT PCH root port ACS workaround enabled
+[  +0.125164] nouveau 0000:01:00.0: Enabling HDA controller

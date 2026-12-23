@@ -12,7 +12,7 @@ services:
       - trivy_cache:/root/.cache/trivy
       # OPT-IN: uncomment to let VulnLoop `docker exec` into local containers (also set ENABLE_LOCAL_DOCKER_EXEC=true).
       # WARNING: docker.sock access is root-equivalent on the host. Keep ports bound to 127.0.0.1.
-      # - /var/run/docker.sock:/var/run/docker.sock
+      - /var/run/docker.sock:/var/run/docker.sock
     ports:
       # Localhost only: there is no auth and this app can run commands on servers.
       - "127.0.0.1:8000:8000"

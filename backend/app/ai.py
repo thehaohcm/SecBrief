@@ -40,6 +40,19 @@ def _message_text(msg) -> str:
     return ""
 
 
+def _gateway_error(resp) -> str:
+    """Some gateways (combo routers, one upstream model down) answer HTTP 200 with `choices: []` and a top-level
+    `error` object. That message is the real reason, not an empty model reply: surface it in the AIError."""
+    if resp is None:
+        return ""
+    err = getattr(resp, "error", None)
+    if err is None:
+        err = (getattr(resp, "model_extra", None) or {}).get("error")
+    if isinstance(err, dict):
+        err = err.get("message") or err.get("error") or err
+    return " ".join(str(err).split())[:400] if err else ""
+
+
 def _complete(messages: list[dict], model: str | None = None, temperature: float = 0.2) -> str:
     global _json_mode
     model = model or settings.ai_model_id
@@ -72,7 +85,9 @@ def _complete(messages: list[dict], model: str | None = None, temperature: float
                 _json_mode = False  # json_object produced an empty reply earlier: stop using it
             return content
     finish = resp.choices[0].finish_reason if resp and resp.choices else "no choices"
-    raise AIError(f"AI returned an empty reply (model={model}, finish_reason={finish}, base_url={settings.ai_base_url})")
+    why = _gateway_error(resp)
+    raise AIError(f"AI returned an empty reply (model={model}, finish_reason={finish}, base_url={settings.ai_base_url})"
+                  + (f": gateway error: {why}" if why else ""))
 
 
 def call_json(messages: list[dict], build, model: str | None = None, temperature: float = 0.2) -> tuple[object, str]:

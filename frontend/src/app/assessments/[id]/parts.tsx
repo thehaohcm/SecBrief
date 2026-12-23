@@ -35,7 +35,7 @@ export function CommandBox({ command, onRun, running, runLabel, runText = "Run" 
 }) {
   return (
     <div className="flex items-start gap-2 rounded-md border border-zinc-700 bg-black/50 p-2">
-      <pre className="flex-1 overflow-x-auto whitespace-pre-wrap break-all font-mono text-xs text-emerald-300">{command}</pre>
+      <pre className="min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-xs text-emerald-300">{command}</pre>
       <CopyButton text={command} />
       {onRun && (
         <button
@@ -45,6 +45,18 @@ export function CommandBox({ command, onRun, running, runLabel, runText = "Run" 
           {running ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} {running ? "Running" : runText}
         </button>
       )}
+    </div>
+  );
+}
+
+export function PlainCommand({ cmd }: { cmd: string }) {
+  return (
+    <div className="rounded-md border border-sky-500/40 bg-sky-500/5 p-2">
+      <div className="mb-1 text-[11px] font-semibold uppercase text-sky-300">Plain (Kali / no docker)</div>
+      <div className="flex items-start gap-2">
+        <pre className="min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-xs text-sky-200">{cmd}</pre>
+        <CopyButton text={cmd} />
+      </div>
     </div>
   );
 }
@@ -64,7 +76,7 @@ function List({ title, items, mono }: { title: string; items: string[]; mono?: b
     <div>
       <h4 className="mb-1 text-xs font-semibold uppercase text-zinc-500">{title}</h4>
       <ol className="list-decimal space-y-1 pl-5 text-sm">
-        {items.map((s, i) => <li key={i} className={mono ? "font-mono text-xs" : ""}>{s}</li>)}
+        {items.map((s, i) => <li key={i} className={mono ? "break-all font-mono text-xs" : "break-words"}>{s}</li>)}
       </ol>
     </div>
   );
@@ -84,12 +96,12 @@ export function ReportView({ r, refs = [] }: { r: Report; refs?: CveRefs[] }) {
             <li key={c.cve_id}>
               <span className="font-mono text-emerald-300">{c.cve_id}</span>{" "}
               <span className={`rounded border px-1.5 text-xs ${VERDICT[c.verdict]}`}>{c.verdict}</span>{" "}
-              <span className="text-zinc-400">{c.note}</span>
+              <span className="break-words text-zinc-400">{c.note}</span>
             </li>
           ))}
         </ul>
       )}
-      <p className="whitespace-pre-wrap text-sm">{r.risk_summary}</p>
+      <p className="break-words whitespace-pre-wrap text-sm">{r.risk_summary}</p>
       <List title="Remediation" items={r.remediation_steps} />
       <ReferencesSection refs={refs} />
     </div>

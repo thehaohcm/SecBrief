@@ -43,6 +43,11 @@ _ADDED_COLUMNS = {
         ("live_status", "TEXT"),
         ("live_report", "JSON"),
         ("auto", "INTEGER NOT NULL DEFAULT 0"),
+        ("attack_mode", "TEXT NOT NULL DEFAULT 'whitebox'"),  # blackbox | whitebox
+        ("live_max_rounds", "INTEGER"),  # live round cap of the run (kept so an old report never shows a new cap)
+    ],
+    "live_steps": [
+        ("facts", "JSON"),  # facts recorded in the round (shown in the panel + exported); old rows stay NULL
     ],
 }
 

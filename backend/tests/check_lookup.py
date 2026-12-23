@@ -103,6 +103,15 @@ assert cve_affects({"configurations": [{"nodes": [{"negate": True, "cpeMatch": [
 tc = accept_name("apache tomcat")
 assert tc("tomcat") and tc("apache_tomcat") and not tc("http_server") and not tc("")
 assert accept_name("tomcat")("tomcat") and accept_name("log4j")("log4j_core") and not accept_name("log4j")("log")
+# products that merely START with the name are different products (Nginx UI, F5 NGINX Gateway Fabric), not editions
+assert ng("nginx_open_source") and ng("nginx_plus") and not ng("nginx_ui") and not ng("nginx_gateway_fabric")
+# the vendor/product metadata comes from the CPE of the queried product (not from the first CPE NVD lists)
+from app.nvd import parse_nvd_cve  # noqa: E402
+_p = parse_nvd_cve({"id": "CVE-X", "configurations": [{"nodes": [{"cpeMatch": [
+    {"vulnerable": True, "criteria": "cpe:2.3:a:f5:dos:*:*:*:*:*:*:*:*"},
+    {"vulnerable": True, "criteria": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*", "versionEndExcluding": "1.30.0"}]}]}]},
+    accept=ng)
+assert _p["product"] == "nginx" and _p["vendor"] == "f5", _p
 print("part B ok")
 
 

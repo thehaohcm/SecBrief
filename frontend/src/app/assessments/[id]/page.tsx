@@ -1,6 +1,6 @@
 "use client";
 import { use, useCallback, useEffect, useRef, useState } from "react";
-import { FileText, Flame, ImagePlus, Loader2, Send, X } from "lucide-react";
+import { FileText, Flame, ImagePlus, Loader2, RotateCcw, Send, X } from "lucide-react";
 import { api, errMsg, guard, imgUrl, SEV, VERDICT, type Assessment, type Cve, type ExecResult, type Fact, type Finding } from "@/lib/api";
 import { ExportMenu } from "./export-menu";
 import { LivePanel } from "./live-panel";
@@ -28,12 +28,25 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
     return cur;
   }, [id]);
 
-  useEffect(() => {
-    refresh()
-      .then((cur) => Promise.all(cur.cve_ids.map((c) => api<Cve>(`/cves/${c}`))))
-      .then(setCves)
-      .catch((e) => setErr(errMsg(e)));
+  const reload = useCallback(async () => {
+    try {
+      const cur = await refresh();
+      setCves(await Promise.all(cur.cve_ids.map((c) => api<Cve>(`/cves/${c}`))));
+      setErr("");
+    } catch (e) { setErr(errMsg(e)); }
   }, [refresh]);
+
+  const onLiveFinished = useCallback(() => { void reload(); }, [reload]);
+
+  useEffect(() => { void reload(); }, [reload]);
+
+  // A backend restart (docker compose up -d --build) breaks the fetch: keep retrying instead of staying on the error.
+  const offline = err.startsWith("Cannot reach backend");
+  useEffect(() => {
+    if (!offline || busy) return;
+    const t = setInterval(() => { void reload(); }, 3000);
+    return () => clearInterval(t);
+  }, [offline, busy, reload]);
 
   useEffect(() => { api<{ live_exec_enabled?: boolean }>("/health").then((h) => setLiveEnabled(!!h.live_exec_enabled)).catch(() => {}); }, []);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [a?.steps.length]);
@@ -63,7 +76,12 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
     run("/steps", { method: "POST", body: fd });
   }
 
-  if (!a) return <p className={err ? "text-red-400" : "text-zinc-500"}>{err || "Loading..."}</p>;
+  if (!a) return (
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <span className={err ? "text-red-400" : "text-zinc-500"}>{err || "Loading..."}</span>
+      {err && <button className="btn-ghost" onClick={() => void reload()}><RotateCcw size={13} /> Retry</button>}
+    </div>
+  );
 
   const last = a.steps[a.steps.length - 1];
   const running = a.status === "running";
@@ -71,7 +89,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
 
   return (
     <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
-      <aside className="space-y-4 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto">
+      <aside className="min-w-0 space-y-4 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto">
         <div className="card space-y-3 p-3">
           <h2 className="text-sm font-semibold">Assessment #{a.id} <span className="font-normal text-zinc-500">on</span> {a.server_name}</h2>
           {cves.length === 0 && (
@@ -87,7 +105,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
                 {c.known_exploited && <span title="Known exploited"><Flame size={12} className="text-orange-400" /></span>}
               </div>
               <div className="text-zinc-500">{c.vendor} {c.product}</div>
-              <p className="text-zinc-400">{c.description}</p>
+              <p className="break-words text-zinc-400">{c.description}</p>
               {findings.filter((f) => f.cve_id === c.id).map((f) => (
                 <div key={f.id} className="rounded border border-zinc-700 bg-black/30 p-1.5 font-mono">
                   <div className="text-zinc-300">{f.pkg_name}</div>
@@ -112,7 +130,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
         </div>
       </aside>
 
-      <section className="space-y-4">
+      <section className="min-w-0 space-y-4">
         <div className="flex items-center gap-3 text-sm text-zinc-400">
           <span>Round {a.turn_count}/{a.max_turns}</span>
           {a.verdict && <span className={`rounded border px-2 py-0.5 ${VERDICT[a.verdict]}`}>{a.verdict}</span>}
@@ -126,10 +144,10 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
               <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono">Step {s.step_no}</span>
               {s.ai_status === "ready_for_report" ? "AI finished" : "AI needs more info"}
             </div>
-            <p className="text-sm">{s.reasoning}</p>
+            <p className="break-words text-sm">{s.reasoning}</p>
             {s.command && (
               <>
-                <p className="text-xs text-zinc-400">{s.command.purpose}</p>
+                <p className="break-words text-xs text-zinc-400">{s.command.purpose}</p>
                 <CommandBox
                   command={s.command.command}
                   onRun={running && i === a.steps.length - 1 && a.connection_type !== "manual" ? () => runCommand(s.id) : undefined}
@@ -140,12 +158,12 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
             )}
             {s.command_blocked && <BlockedNotice />}
             {s.extracted_facts.length > 0 && (
-              <p className="text-xs text-zinc-500">Saved facts: {s.extracted_facts.map((f) => f.key).join(", ")}</p>
+              <p className="break-words text-xs text-zinc-500">Saved facts: {s.extracted_facts.map((f) => f.key).join(", ")}</p>
             )}
             {(s.user_text || s.user_image_path) && (
               <div className="space-y-2 border-t border-zinc-800 pt-2">
                 <div className="text-xs text-zinc-500">Your output</div>
-                {s.user_text && <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded bg-black/40 p-2 font-mono text-xs">{s.user_text}</pre>}
+                {s.user_text && <pre className="whitespace-pre-wrap break-all rounded bg-black/40 p-2 font-mono text-xs">{s.user_text}</pre>}
                 {s.user_image_path && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <a href={imgUrl(s.user_image_path)} target="_blank" rel="noreferrer"><img src={imgUrl(s.user_image_path)} alt="screenshot" className="max-h-48 rounded border border-zinc-700" /></a>
@@ -180,9 +198,24 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
         ))}
 
         {busy && <p className="flex items-center gap-2 text-sm text-zinc-400"><Loader2 size={14} className="animate-spin" /> AI is thinking...</p>}
-        {err && <p className="whitespace-pre-wrap text-sm text-red-400">{err}</p>}
+        {err && (
+          <div className="flex flex-wrap items-center gap-2 text-sm text-red-400">
+            <span className="break-words whitespace-pre-wrap">{err}</span>
+            {!busy && (
+              <button className="btn-ghost" onClick={() => void reload()} title="Load the assessment again">
+                <RotateCcw size={13} /> Retry
+              </button>
+            )}
+          </div>
+        )}
         {a.final_report && <ReportView r={a.final_report} refs={a.references} />}
-        {liveEnabled && <LivePanel aid={a.id} serverName={a.server_name} connectionType={a.connection_type} onFinished={() => { void refresh(); }} />}
+        {liveEnabled && <LivePanel aid={a.id} serverName={a.server_name} connectionType={a.connection_type} onFinished={onLiveFinished} />}
+        {a.status === "reported" && (  // bottom of the page: the triage report is ready -> download it right here
+          <div className="no-print flex flex-wrap items-center gap-2 rounded-md border border-emerald-500/50 bg-emerald-500/10 p-2 text-sm text-emerald-300">
+            <FileText size={15} /> <b>Assessment finished</b> — download the report (Word / Markdown / JSON / PDF):
+            <ExportMenu id={a.id} />
+          </div>
+        )}
         <div ref={bottom} />
       </section>
     </div>

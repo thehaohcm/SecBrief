@@ -131,8 +131,12 @@ class Assessment(Base):
     # Live mode (ENABLE_LIVE_EXEC). Any new column here must also be listed in db.ensure_columns().
     live_status: Mapped[str | None] = mapped_column(String(16), nullable=True)  # None | running | done
     live_report: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    live_max_rounds: Mapped[int | None] = mapped_column(Integer, nullable=True)  # cap used by THIS run (env may change later)
     # Auto assessment: no CVE was picked by the user; CVEs are discovered from the observed facts (NVD).
     auto: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    # blackbox = attack from OUTSIDE (only the URL/network via the host-side docker toolbox, no internal facts);
+    # whitebox = real shell inside the target (docker exec / ssh) with the triage facts + CVE list.
+    attack_mode: Mapped[str] = mapped_column(String(16), default="whitebox", server_default="whitebox")
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
     finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
@@ -197,4 +201,12 @@ class LiveStep(Base):
     exit_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
     observations: Mapped[list] = mapped_column(JSON, default=list)
     loot: Mapped[list] = mapped_column(JSON, default=list)
+    facts: Mapped[list] = mapped_column(JSON, default=list)  # target facts recorded in this round (pkg.*.version, os.*, svc.*)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+
+    @property
+    def plain_command(self) -> str | None:
+        """Bare Kali/host form of this round's command (`docker run ...` stripped) - computed on read, never stored."""
+        from . import plaincmd  # local import: no import cycle (plaincmd -> executor -> ...)
+        cmd = self.command.get("command") if isinstance(self.command, dict) else None
+        return plaincmd.plain_command(cmd)

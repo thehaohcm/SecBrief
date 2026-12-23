@@ -154,8 +154,10 @@ def _parse_nvd(payload: dict) -> dict | None:
     return parse_nvd_cve(vulns[0]["cve"]) if vulns else None
 
 
-def parse_nvd_cve(cve: dict) -> dict:
-    """-> description/score/severity/affected (+ vendor, product, published, references)."""
+def parse_nvd_cve(cve: dict, accept=None) -> dict:
+    """-> description/score/severity/affected (+ vendor, product, published, references).
+    `accept`: product filter of the query - the vendor/product metadata then comes from a CPE of the SAME product
+    (a CVE can list several: e.g. f5:dos before f5:nginx for an NGINX flaw)."""
     desc = next((d["value"] for d in cve.get("descriptions", []) if d.get("lang") == "en"), "")
     score = sev = None
     for k in ("cvssMetricV40", "cvssMetricV31", "cvssMetricV30", "cvssMetricV2"):
@@ -179,7 +181,15 @@ def parse_nvd_cve(cve: dict) -> dict:
                 affected.append(m.get("criteria", "") + (f" [{rng}]" if rng else ""))
     affected.sort(key=lambda a: "[" not in a)  # ranges first: a CVE can list hundreds of single versions that would crowd them out
     vendor = product = ""
-    first = next((a for a in affected if a.startswith("cpe:2.3:")), "")
+    first = ""
+    for a in affected:
+        if not a.startswith("cpe:2.3:"):
+            continue
+        parts = re.split(r"(?<!\\):", a)
+        if len(parts) > 4 and accept and accept(parts[4]):
+            first = a
+            break
+        first = first or a
     parts = re.split(r"(?<!\\):", first)
     if len(parts) > 4:
         vendor, product = parts[3], parts[4]
@@ -192,8 +202,8 @@ def parse_nvd_cve(cve: dict) -> dict:
 
 
 # ---------- lookup ----------
-def _item(cve: dict, match: str | None) -> tuple[dict, dict]:
-    info = parse_nvd_cve(cve)
+def _item(cve: dict, match: str | None, accept=None) -> tuple[dict, dict]:
+    info = parse_nvd_cve(cve, accept)
     item = {"id": cve["id"], "description": info["description"], "severity": info["severity"], "cvss_score": info["score"],
             "vendor": info["vendor"], "product": info["product"], "published_at": info["published"],
             "known_exploited": bool(cve.get("cisaExploitAdd")), "required_action": cve.get("cisaRequiredAction") or "",
@@ -234,7 +244,7 @@ def lookup(q: str, limit: int = 50) -> dict:
             for c in cves:  # re-verify every candidate locally; this also produces the `match` reason
                 m, analyzed = cve_affects(c, qq.version, accept)
                 if m:
-                    it, info = _item(c, m.reason)
+                    it, info = _item(c, m.reason, accept)
                     items.append(it)
                     infos[c["id"]] = info
                 elif not analyzed:

@@ -81,7 +81,7 @@ export function ServerForm({ initial, onSaved, onClose }: { initial: Form; onSav
         )}
       </div>
 
-      {err && <p className="whitespace-pre-wrap text-sm text-red-400">{err}</p>}
+      {err && <p className="break-words whitespace-pre-wrap text-sm text-red-400">{err}</p>}
       <div className="flex gap-2">
         <button className="btn" disabled={!f.name.trim() || busy !== "" || !dirty} onClick={save}>
           {busy === "save" && <Loader2 size={14} className="animate-spin" />} Save

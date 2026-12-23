@@ -8,7 +8,7 @@ from . import models  # noqa: F401  (register tables)
 from .config import settings
 from .db import Base, engine, ensure_columns
 from . import executor, scanner
-from .routers import assessments, cves, scan, servers
+from .routers import assessments, cves, real_attack, scan, servers
 
 ensure_columns()  # add new columns to pre-existing tables first, then create any missing tables
 Base.metadata.create_all(engine)
@@ -42,5 +42,6 @@ api.include_router(servers.router)
 api.include_router(scan.router)
 api.include_router(cves.router)
 api.include_router(assessments.router)
+api.include_router(real_attack.router)
 app.include_router(api)
 app.mount("/api/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")

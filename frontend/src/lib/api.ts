@@ -36,7 +36,7 @@ export type Report = {
   verdict: string; per_cve: { cve_id: string; verdict: string; note: string }[]; risk_summary: string; remediation_steps: string[];
 };
 export type Summary = {
-  id: number; server_id: number; server_name: string; connection_type: ConnType; server_environment: Server["environment"]; cve_ids: string[]; auto: boolean; status: "running" | "reported";
+  id: number; server_id: number; server_name: string; connection_type: ConnType; server_environment: Server["environment"]; cve_ids: string[]; auto: boolean; attack_mode: "whitebox" | "blackbox"; status: "running" | "reported";
   turn_count: number; max_turns: number; verdict: string | null; created_at: string;
 };
 export type RefLink = { url: string; label: string; tags: string[]; kind: "standard" | "nvd"; exploit: boolean };
@@ -45,20 +45,29 @@ export type CveRefs = { cve_id: string; links: RefLink[] };
 export type LiveCommand = { cve_id: string; technique: string; purpose: string; command: string; timeout_s: number | null };
 export type LiveObservation = { cve_id: string; technique: string; evidence: string; success: boolean; note: string };
 export type LiveLoot = { key: string; value: string };
-export type LiveExploit = { cve_id: string; technique: string; command: string; evidence: string; impact: string };
+export type LiveExploit = { cve_id: string; technique: string; command: string; command_plain?: string; evidence: string; impact: string; steps: string[] };
 export type LiveCveVerdict = { cve_id: string; status: string; note: string };
-export type LiveFinding = { title: string; severity: string; detail: string; evidence: string };
+export type LiveFinding = { title: string; severity: string; detail: string; evidence: string; steps: string[] };
 export type LiveReport = {
   summary: string; risk: string; per_cve: LiveCveVerdict[]; exploited: LiveExploit[]; extra_findings: LiveFinding[];
   foothold: string; privilege: string; loot: string[]; next_steps: string[];
 };
 export type LiveStep = {
   id: number; step_no: number; status: "attack" | "done"; reasoning: string; command: LiveCommand | null; command_blocked: boolean;
-  output: string | null; exit_code: number | null; observations: LiveObservation[]; loot: LiveLoot[]; created_at: string;
+  output: string | null; exit_code: number | null; observations: LiveObservation[]; loot: LiveLoot[]; facts: LiveLoot[]; created_at: string;
+  plain_command?: string | null;
 };
+/** A proven step taken so far (before the final report): round + command + evidence = the how-to-attack guide. */
+export type LiveAttackStep = { round: number; cve_id: string; technique: string; command: string; plain?: string; evidence: string; note: string };
 export type Live = {
   assessment_id: number; status: "running" | "done" | null; turns: number; max_rounds: number; model: string;
-  cve_ids: string[]; report: LiveReport | null; steps: LiveStep[];
+  attack_mode?: "whitebox" | "blackbox"; cve_ids: string[]; report: LiveReport | null; attack_so_far: LiveAttackStep[]; steps: LiveStep[];
+};
+/** The round running right now (POST /live/step blocks): polled while busy to show the live log. */
+export type LiveProgress = {
+  active: boolean; round: number | null; max_rounds: number | null; phase: "thinking" | "executing" | "saving" | null;
+  command: string | null; purpose: string; technique: string; cve_id: string; reasoning: string;
+  started_at: number | null; phase_since: number | null;
 };
 export type Assessment = Summary & { final_report: Report | null; steps: Step[]; references: CveRefs[] };
 
@@ -90,7 +99,8 @@ export const json = (method: string, body?: unknown): RequestInit => ({ method, 
 export const guard = (method: string): RequestInit => ({ method, headers: { "X-VulnLoop": "1" } });
 export const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 // Plain link target: the server sends Content-Disposition: attachment, so the browser downloads it (no fetch/blob, no CORS exposure needed).
-export const exportUrl = (id: number | string, fmt: "md" | "json") => `${API}/api/assessments/${id}/export?format=${fmt}`;
+export const exportUrl = (id: number | string, fmt: "md" | "json" | "doc" | "docx", lang?: "vi") =>
+  `${API}/api/assessments/${id}/export?format=${fmt}${lang ? `&lang=${lang}` : ""}`;
 export const imgUrl = (name: string) => `${API}/api/uploads/${name}`;
 
 export const SEV: Record<string, string> = {

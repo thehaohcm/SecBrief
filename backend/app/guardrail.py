@@ -96,7 +96,7 @@ _SYNTAX = [
 ]
 
 MAX_LEN = 1000
-MAX_LEN_LIVE = 2000  # real exploit payloads are longer than read-only checks
+MAX_LEN_LIVE = 4000  # real exploit payloads (heredocs, base64, long curl) are much longer than read-only checks
 
 # The one allowed use of `docker exec`: [-u user] <container> <inner command>. Inner goes through every rule.
 _DOCKER_EXEC = re.compile(r"^docker\s+exec\s+((?:(?:-u|--user)[\s=][\w.:-]+\s+)*)([A-Za-z0-9][\w.-]*)\s+(\S.*)$", re.S)

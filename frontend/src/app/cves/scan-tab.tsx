@@ -70,7 +70,7 @@ export default function ScanTab({ serverId, sel, toggle }: Props) {
         {!serverId && <p className="text-xs text-yellow-400">Pick a target server first.</p>}
         {busy && <p className="text-xs text-zinc-400">Scanning, please wait...</p>}
         {info && <p className="text-sm text-emerald-400">{info}</p>}
-        {err && <p className="whitespace-pre-wrap text-sm text-red-400">{err}</p>}
+        {err && <p className="break-words whitespace-pre-wrap text-sm text-red-400">{err}</p>}
       </div>
 
       {serverId && (

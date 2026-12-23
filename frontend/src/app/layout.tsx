@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ClipboardList, Server, ShieldAlert } from "lucide-react";
+import { ClipboardList, Crosshair, Server, ShieldAlert } from "lucide-react";
 import "./globals.css";
 
 export const metadata: Metadata = { title: "VulnLoop", description: "AI vulnerability triage & remediation assistant" };
@@ -9,6 +9,7 @@ const nav = [
   { href: "/cves", label: "Find CVEs", Icon: ShieldAlert },
   { href: "/servers", label: "Servers", Icon: Server },
   { href: "/assessments", label: "Assessments", Icon: ClipboardList },
+  { href: "/real-attack", label: "Real Attack", Icon: Crosshair },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
