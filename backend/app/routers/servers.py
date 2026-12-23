@@ -1,5 +1,3 @@
-from datetime import datetime, timezone
-
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
@@ -8,7 +6,7 @@ from sqlalchemy.orm import Session
 from .. import crypto, executor
 from ..db import get_db
 from ..models import Finding, Server, ServerFact
-from ..schemas import ConnTest, FactIn, FactOut, FindingOut, ServerIn, ServerOut
+from ..schemas import ConnTest, FactOut, FindingOut, ServerIn, ServerOut
 
 router = APIRouter(prefix="/servers", tags=["servers"])
 
@@ -131,27 +129,3 @@ def list_findings(server_id: int, q: str = "", severity: str | None = None, db: 
 def list_facts(server_id: int, db: Session = Depends(get_db)):
     _get(db, server_id)
     return db.scalars(select(ServerFact).where(ServerFact.server_id == server_id).order_by(ServerFact.key)).all()
-
-
-@router.post("/{server_id}/facts", response_model=FactOut, status_code=201)
-def upsert_fact(server_id: int, body: FactIn, db: Session = Depends(get_db)):
-    _get(db, server_id)
-    key = body.key.strip().lower()
-    f = db.scalar(select(ServerFact).where(ServerFact.server_id == server_id, ServerFact.key == key))
-    if f is None:
-        f = ServerFact(server_id=server_id, key=key)
-        db.add(f)
-    f.value, f.raw_output, f.source_step_id = body.value, body.raw_output, None
-    f.collected_at = datetime.now(timezone.utc)
-    db.commit()
-    return f
-
-
-@router.delete("/{server_id}/facts/{fact_id}", status_code=204)
-def delete_fact(server_id: int, fact_id: int, db: Session = Depends(get_db)):
-    f = db.get(ServerFact, fact_id)
-    if not f or f.server_id != server_id:
-        raise HTTPException(404, "Fact not found")
-    db.delete(f)
-    db.commit()
-    return Response(status_code=204)

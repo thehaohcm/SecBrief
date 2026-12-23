@@ -1,8 +1,12 @@
-﻿"""Blocklist for AI-proposed commands. Defense in depth only: the human still reads and runs every command."""
+﻿"""Blocklist for AI-proposed commands. Defense in depth only: a determined bypass is always possible.
+
+Two policies:
+- "readonly" (triage): nothing may change on the server.
+- "live" (ENABLE_LIVE_EXEC): the AI really attacks; anything is allowed except irreversible destruction.
+"""
 import re
 
-# Allow-by-default + blocklist (as requested). Not a sandbox: a determined bypass is possible,
-# which is why commands are never executed by this app.
+# Allow-by-default + blocklist (as requested). Not a sandbox.
 _B = r"(?<![\w-])"  # token start
 _E = r"(?![\w-])"  # token end
 
@@ -92,94 +96,69 @@ _SYNTAX = [
 ]
 
 MAX_LEN = 1000
+MAX_LEN_LIVE = 2000  # real exploit payloads are longer than read-only checks
 
 # The one allowed use of `docker exec`: [-u user] <container> <inner command>. Inner goes through every rule.
 _DOCKER_EXEC = re.compile(r"^docker\s+exec\s+((?:(?:-u|--user)[\s=][\w.:-]+\s+)*)([A-Za-z0-9][\w.-]*)\s+(\S.*)$", re.S)
 
+# ---- Live policy (ENABLE_LIVE_EXEC): chains, redirects, sudo, interpreters, scanners, payloads, /tmp writes...
+# are all fine. Only irreversible filesystem/host destruction is blocked. An attack has NO rollback.
+_LIVE_BLOCK: list[tuple[str, str]] = [
+    # rm of a whole system directory (subpaths like /etc/nginx stay allowed): keep new files under /tmp
+    (_B + r"rm" + _E + r"\s+(?:-\S+\s+)*(?:/\*?|~/?|\$HOME/?|/etc|/usr|/bin|/sbin|/lib|/lib64|/boot|/home|/root|/var|/opt|/srv|/data)(?=\s|$|\*|;)",
+     "rm on a system directory (keep deletions under /tmp)"),
+    (_B + r"(?:mkfs(?:\.\w+)?|wipefs|fdisk|sfdisk|parted|gdisk|mkswap|blkdiscard|pvremove|vgremove|lvremove)" + _E, "disk/filesystem change"),
+    (_B + r"dd" + _E + r"[^\n]*of=/dev/", "dd writing to a block device"),
+    (_B + r"(?:reboot|shutdown|poweroff|halt|kexec)" + _E, "power control"),
+    (_B + r"(?:init|telinit)\s+[06]\s*(?:$|;)", "power control"),
+    (r":\s*\(\s*\)\s*\{.*\}\s*;?\s*:\s*", "fork bomb"),
+    (_B + r"(?:kill|killall5)" + _E + r"\s+(?:-\S+\s+)*(?:1|-1|0)\s*(?:$|;)", "kill PID 1 / every process"),
+    (_B + r"(?:iptables|ip6tables)" + _E + r"\s+(?:-\S+\s+)*-(?:F|X|P)" + _E, "firewall flush/policy change"),
+    (_B + r"nft\s+(?:flush\s+ruleset|delete\s+table)" + _E, "firewall flush"),
+    (_B + r"ufw\s+(?:disable|reset)" + _E, "firewall off"),
+    (_B + r"(?:docker|podman|nerdctl)" + _E + r"\s+(?:\S+\s+)*(?:system|volume|image|container|builder|network)\s+prune" + _E, "container prune"),
+    (_B + r"(?:docker|podman|nerdctl)" + _E + r"\s+(?:\S+\s+)*(?:rm|rmi)\s", "container/image removal"),
+    (_B + r"(?:docker\s+compose|docker-compose)\s+(?:\S+\s+)*down\b[^\n;]*\s(?:-v|--volumes)" + _E, "compose down --volumes"),
+    (_B + r"(?:kubectl|oc)" + _E + r"\s+delete\s+(?:ns|namespace|pv|pvc|node|no|deploy(?:ment)?|sts|statefulset|svc|service|pod)\b", "cluster resource deletion"),
+    (_B + r"helm\s+(?:uninstall|delete|upgrade|rollback)" + _E, "helm state change"),
+    (_B + r"(?:apt|apt-get|yum|dnf|zypper|apk|pip3?|npm|gem)\s+(?:-\S+\s+)*(?:remove|purge|autoremove|uninstall|erase|del)\b",
+     "package removal (installing tools is fine)"),
+    (_B + r"(?:chmod|chown)" + _E + r"\s+(?:-\S+\s+)*(?:0?777\s+)?/\*?(?=\s|$|;)", "permission change on /"),
+    (r"(?:^|[|;&]\s*|\s)(?:sudo\s+)?(?:/usr/bin/)?passwd(?=\s|$|;)", "interactive (`passwd` needs a TTY; use `echo user:pw | chpasswd`)"),
+    (_B + r"(?:userdel|deluser)\s+root" + _E, "delete the root user"),
+    (_B + r"(?:kill|pkill|killall|killall5)" + _E + r"\s+[^\n;]*\bsshd?\b", "killing ssh/sshd ends your access"),
+    (_B + r"systemctl\s+(?:stop|restart|reload|disable|mask|kill)\s+(?:ssh|sshd)(?:\.service)?" + _E,
+     "restarting ssh ends your access"),
+    (_B + r"service\s+(?:ssh|sshd)\s+(?:stop|restart|reload)" + _E, "restarting ssh ends your access"),
+]
+_LIVE = [(re.compile(p, re.I), why) for p, why in _LIVE_BLOCK]
 
-# ---- Lab Active mode: the ONLY relaxation is a tightly allowlisted loopback-only curl ----
-_CURL_FLAG = re.compile(r"^-[sSiIvkG]+$|^--(?:silent|show-error|head|include|verbose|insecure|path-as-is|compressed|get)$")
-_CURL_VAL_SHORT = {"-X", "-H", "-d", "-A", "-m"}
-_CURL_VAL_LONG = {"--request", "--header", "--data", "--data-raw", "--data-ascii", "--data-urlencode", "--user-agent",
-                  "--max-time", "--connect-timeout"}
-_LOOPBACK_URL = re.compile(r"^(?:https?://)?(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?(?:[/?#]\S*)?$", re.I)
 
-
-def _lab_curl(args: list[str]) -> str | None:
-    """args[0] is `curl`. Strict option allowlist; every positional must be a loopback URL; no file refs; no -L."""
-    urls, i = 0, 1
-    while i < len(args):
-        t = args[i]
-        takes_value = t in _CURL_VAL_SHORT or t in _CURL_VAL_LONG
-        for tok in (t, args[i + 1] if takes_value and i + 1 < len(args) else ""):
-            if "@" in tok:  # -d @file, --data-urlencode x@file, http://user@host
-                return "lab curl: '@' (file reference / userinfo) not allowed"
-        if takes_value:
-            i += 2
-            continue
-        if _CURL_FLAG.match(t) or re.match(r"^-[XHdAm]\S+$", t):  # flags, or attached value like -XPOST
-            i += 1
-            continue
-        m = re.match(r"^(--[a-z-]+)=", t)
-        if m and m.group(1) in _CURL_VAL_LONG:
-            i += 1
-            continue
-        if t.startswith("-"):
-            return f"lab curl: option {t.split('=')[0]} not allowed (allowed: -s -S -i -I -v -k -G -X -H -d -A -m, --data*, --max-time)"
-        if not _LOOPBACK_URL.match(t):
-            return "lab curl: URL must be http(s) on localhost / 127.0.0.1 / [::1]"
-        urls += 1
-        i += 1
-    return None if urls else "lab curl: a loopback URL is required"
-
-def _lab_check(stripped: str) -> str | None:
-    import shlex
-
-    try:
-        lex = shlex.shlex(stripped, posix=True, punctuation_chars=True)
-        lex.whitespace_split = True
-        tokens = list(lex)
-    except ValueError:
-        return "unparseable quoting"
-    segs, cur = [], []
-    for t in tokens:
-        if t and set(t) <= set("|&;()<>"):
-            segs.append(cur)
-            cur = []
-        else:
-            cur.append(t)
-    segs.append(cur)
-    for seg in segs:
-        for idx, t in enumerate(seg):
-            if t.rsplit("/", 1)[-1].lower() == "curl":
-                why = _lab_curl(seg[idx:])
-                if why:
-                    return why
+def _live_check(cmd: str) -> str | None:
+    for rx, why in _LIVE:
+        if rx.search(cmd):
+            return why
     return None
 
 
-def check(command: str, lab: bool = False) -> str | None:
-    """Return the reason the command is blocked, or None if it passes.
-
-    lab=True (Active Lab Mode) keeps every rule except that plain `curl` may use -X/-d/--data* against loopback only.
-    """
+def check(command: str, policy: str = "readonly") -> str | None:
+    """Return the reason the command is blocked, or None if it passes. policy: "readonly" | "live"."""
+    live = policy == "live"
     cmd = (command or "").strip()
     if not cmd:
         return "empty command"
-    if len(cmd) > MAX_LEN:
+    if len(cmd) > (MAX_LEN_LIVE if live else MAX_LEN):
         return "command too long"
     m = _DOCKER_EXEC.match(cmd)
     if m:
-        return check(m.group(3), lab)
+        return check(m.group(3), policy)
+    if live:
+        return _live_check(cmd)
     stripped = _SAFE_REDIRECT.sub(" ", cmd)
     for rx, why in _SYNTAX:
         if rx.search(stripped):
             return why
     for rx, why in _COMPILED:
-        if lab and why == "download/upload/write via curl":
-            continue  # handled by the strict validator below
         if rx.search(stripped):
             return why
-    if lab:
-        return _lab_check(stripped)
     return None

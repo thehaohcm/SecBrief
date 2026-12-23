@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = { title: "VulnLoop", description: "AI vulnerability triage & remediation assistant" };
 
 const nav = [
-  { href: "/cves", label: "CVEs", Icon: ShieldAlert },
+  { href: "/cves", label: "Find CVEs", Icon: ShieldAlert },
   { href: "/servers", label: "Servers", Icon: Server },
   { href: "/assessments", label: "Assessments", Icon: ClipboardList },
 ];

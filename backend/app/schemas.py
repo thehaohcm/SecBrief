@@ -12,6 +12,30 @@ class ORM(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+# ---------- lenient coercion: AI models drift, so never fail a whole turn on a null/list mismatch ----------
+def _s(v: Any) -> str:
+    return "" if v is None else (v if isinstance(v, str) else str(v))
+
+
+def _dicts(v: Any, limit: int = 40) -> Any:
+    return [x for x in v[:limit] if isinstance(x, dict)] if isinstance(v, list) else []
+
+
+def _strs(v: Any, limit: int = 40) -> Any:
+    if v is None:
+        return []
+    v = [v] if isinstance(v, (str, dict)) else v
+    if not isinstance(v, list):
+        return []
+    out = []
+    for x in v[:limit]:
+        if isinstance(x, dict):
+            out.append(f"{_s(x.get('key'))}={_s(x.get('value'))}".strip("=")[:600])
+        else:
+            out.append(_s(x)[:600])
+    return [x for x in out if x]
+
+
 # ---------- servers / facts ----------
 class ServerIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
@@ -74,12 +98,6 @@ class ExecResult(BaseModel):
     output: str  # ready-made text for the "paste output" box
 
 
-class FactIn(BaseModel):
-    key: str = Field(min_length=1, max_length=128)
-    value: str = Field(min_length=1, max_length=2000)
-    raw_output: str | None = None
-
-
 class FactOut(ORM):
     id: int
     key: str
@@ -116,10 +134,9 @@ class LookupItem(BaseModel):
     vendor: str
     product: str
     published_at: datetime | None
-    known_exploited: bool  # CISA KEV (local table or NVD's own KEV flag)
+    known_exploited: bool  # NVD's own KEV flag (cisaExploitAdd)
     source: str = "nvd"
     match: str | None = None  # why this CVE applies to the searched version
-    in_db: bool = False  # already in the local cves table
 
 
 class LookupResult(BaseModel):
@@ -131,10 +148,6 @@ class LookupResult(BaseModel):
     unanalyzed: int  # candidates NVD has not analysed yet (no version data), so they could not be checked
     note: str | None = None
     cached: bool = False
-
-
-class LookupSave(BaseModel):
-    cve_ids: list[str] = Field(min_length=1, max_length=10)
 
 
 # ---------- trivy findings ----------
@@ -158,7 +171,7 @@ class ScanResult(BaseModel):
     findings: list[FindingOut]
 
 
-# ---------- AI contract (what the model must return) ----------
+# ---------- AI contract (what the triage model must return) ----------
 class NextCommand(BaseModel):
     purpose: str
     command: str
@@ -172,7 +185,7 @@ class ExtractedFact(BaseModel):
     @field_validator("key", "value", mode="before")
     @classmethod
     def _str(cls, v: Any) -> str:
-        return v if isinstance(v, str) else str(v)
+        return _s(v)
 
 
 class CveVerdict(BaseModel):
@@ -181,55 +194,26 @@ class CveVerdict(BaseModel):
     note: str = ""
 
 
-class ActiveVerification(BaseModel):
-    """Option 1: a lab-only probe SUGGESTION shown as text. Only the Lab Active endpoint can ever run one."""
-
-    cve_id: str = ""
-    tool: str = "other"
-    purpose: str = ""
-    command: str = Field(max_length=1000)
-    note: str = ""
-    lab_runnable: bool = False  # set by the backend (guardrail lab check); never trusted from the AI
-
-
-class LabRunIn(BaseModel):
-    confirm_server_name: str  # must equal server.name exactly; the command itself is never sent by the client
-
-
 class FinalReport(BaseModel):
-    verdict: Verdict
+    verdict: Verdict = "Inconclusive"
     per_cve: list[CveVerdict] = []
-    risk_summary: str
-    verification_steps: list[str] = []
+    risk_summary: str = ""
     remediation_steps: list[str] = []
-    rollback_steps: list[str] = []
-    active_verification: list[ActiveVerification] = []
 
-    @field_validator("active_verification", mode="before")
+    @field_validator("risk_summary", mode="before")
     @classmethod
-    def _lenient_av(cls, v: Any) -> Any:
-        """Models drift on this optional section; drop malformed items instead of failing the whole report."""
-        if not isinstance(v, list):
-            return []
-        out = []
-        for x in v[:8]:
-            if isinstance(x, str):
-                x = {"command": x}
-            if not isinstance(x, dict) or not isinstance(x.get("command"), str):
-                continue
-            cmd = x["command"].strip()
-            if not cmd or len(cmd) > 1000:
-                continue
-            item = {k: str(x[k]) for k in ("cve_id", "tool", "purpose", "note") if x.get(k) is not None}
-            out.append({**item, "command": cmd, "lab_runnable": False})  # never trust the model; backend sets it
-        return out
+    def _risk(cls, v: Any) -> str:
+        return _s(v)
 
-    @field_validator("verification_steps", "remediation_steps", "rollback_steps", mode="before")
+    @field_validator("per_cve", mode="before")
     @classmethod
-    def _as_list(cls, v: Any) -> Any:
-        if v is None:
-            return []
-        return [v] if isinstance(v, str) else v
+    def _per_cve(cls, v: Any) -> Any:
+        return _dicts(v, 12)
+
+    @field_validator("remediation_steps", mode="before")
+    @classmethod
+    def _steps(cls, v: Any) -> Any:
+        return _strs(v, 20)
 
 
 class AIResponse(BaseModel):
@@ -246,10 +230,187 @@ class AIResponse(BaseModel):
         return self
 
 
+# ---------- live mode (ENABLE_LIVE_EXEC): the AI really runs commands on the target ----------
+class LiveCommand(BaseModel):
+    """One command the backend will really execute on the target (guardrail policy "live")."""
+
+    cve_id: str = ""
+    technique: str = "recon"
+    purpose: str = ""
+    command: str = Field(min_length=1, max_length=4000)
+    timeout_s: int | None = None  # optional, clamped by the backend to [5, LIVE_CMD_TIMEOUT]
+
+    @field_validator("cve_id", "technique", "purpose", mode="before")
+    @classmethod
+    def _str(cls, v: Any) -> str:
+        return _s(v)
+
+    @field_validator("timeout_s", mode="before")
+    @classmethod
+    def _timeout(cls, v: Any) -> int | None:
+        try:
+            return int(v)
+        except (TypeError, ValueError):
+            return None
+
+
+class LiveObservation(BaseModel):
+    cve_id: str = ""
+    technique: str = ""
+    evidence: str = ""
+    success: bool = False
+    note: str = ""
+
+    @field_validator("cve_id", "technique", "evidence", "note", mode="before")
+    @classmethod
+    def _str(cls, v: Any) -> str:
+        return _s(v)
+
+    @field_validator("success", mode="before")
+    @classmethod
+    def _bool(cls, v: Any) -> bool:
+        if isinstance(v, str):
+            return v.strip().lower() in ("true", "yes", "y", "1", "ok", "success")
+        return bool(v)
+
+    @model_validator(mode="after")
+    def _evidence_required(self):
+        if self.success and not self.evidence.strip():
+            self.success = False  # a claim without evidence from the output is not a success
+        return self
+
+
+class LiveLoot(BaseModel):
+    key: str = "loot"
+    value: str = ""
+
+    @field_validator("key", "value", mode="before")
+    @classmethod
+    def _str(cls, v: Any) -> str:
+        return _s(v)
+
+
+class LiveExploited(BaseModel):
+    cve_id: str = ""
+    technique: str = ""
+    command: str = ""
+    evidence: str = ""
+    impact: str = ""
+
+    @field_validator("cve_id", "technique", "command", "evidence", "impact", mode="before")
+    @classmethod
+    def _str(cls, v: Any) -> str:
+        return _s(v)
+
+
+class LiveCveOut(BaseModel):
+    cve_id: str = ""
+    status: str = ""  # exploited | not_exploitable | not_reached
+    note: str = ""
+
+    @field_validator("cve_id", "status", "note", mode="before")
+    @classmethod
+    def _str(cls, v: Any) -> str:
+        return _s(v)
+
+
+class LiveFinding(BaseModel):
+    """A weakness that is NOT one of the CVEs (misconfig, weak creds, exposed socket, privesc, ...)."""
+
+    title: str = ""
+    severity: str = "Medium"  # Critical | High | Medium | Low
+    detail: str = ""
+    evidence: str = ""
+
+    @field_validator("title", "severity", "detail", "evidence", mode="before")
+    @classmethod
+    def _str(cls, v: Any) -> str:
+        return _s(v)
+
+
+class LiveReport(BaseModel):
+    summary: str = ""
+    risk: str = "High"  # Critical | High | Medium | Low
+    per_cve: list[LiveCveOut] = []  # verdict for EVERY CVE in scope
+    exploited: list[LiveExploited] = []
+    extra_findings: list[LiveFinding] = []  # weaknesses outside the CVE list
+    foothold: str = ""
+    privilege: str = ""
+    loot: list[str] = []
+    next_steps: list[str] = []
+
+    @field_validator("summary", "risk", "foothold", "privilege", mode="before")
+    @classmethod
+    def _str(cls, v: Any) -> str:
+        return _s(v)
+
+    @field_validator("per_cve", mode="before")
+    @classmethod
+    def _per_cve(cls, v: Any) -> Any:
+        return _dicts(v, 12)
+
+    @field_validator("exploited", "extra_findings", mode="before")
+    @classmethod
+    def _exploited(cls, v: Any) -> Any:
+        return _dicts(v)
+
+    @field_validator("loot", "next_steps", mode="before")
+    @classmethod
+    def _lists(cls, v: Any) -> Any:
+        return _strs(v)
+
+
+class LiveAIResponse(BaseModel):
+    status: Literal["attack", "done"]
+    reasoning: str = ""
+    next_command: LiveCommand | None = None
+    observations: list[LiveObservation] = []
+    facts: list[ExtractedFact] = []  # observed target facts (e.g. pkg.nginx.version) -> CVE auto-discovery
+    loot: list[LiveLoot] = []
+    live_report: LiveReport | None = None
+
+    @field_validator("reasoning", mode="before")
+    @classmethod
+    def _str(cls, v: Any) -> str:
+        return _s(v)
+
+    @field_validator("observations", "facts", mode="before")
+    @classmethod
+    def _obs(cls, v: Any) -> Any:
+        return _dicts(v)
+
+    @field_validator("loot", mode="before")
+    @classmethod
+    def _loot(cls, v: Any) -> Any:
+        if not isinstance(v, list):
+            return []
+        out = []
+        for x in v[:30]:
+            if isinstance(x, str):
+                out.append({"key": "loot", "value": x[:800]})
+            elif isinstance(x, dict):
+                out.append({"key": _s(x.get("key") or "loot")[:120], "value": _s(x.get("value"))[:800]})
+        return out
+
+    @model_validator(mode="after")
+    def _need(self):
+        if self.status == "attack" and self.next_command is None:
+            raise ValueError("status=attack requires next_command")
+        if self.status == "done" and self.live_report is None:
+            raise ValueError("status=done requires live_report")
+        return self
+
+
+class LiveStepIn(BaseModel):
+    force: bool = False
+
+
 # ---------- assessments ----------
 class AssessmentCreate(BaseModel):
     server_id: int
-    cve_ids: list[str] = Field(min_length=1, max_length=10)
+    # Empty = AUTO: no CVE picked; the AI maps the target and CVEs are discovered from the observed facts (NVD).
+    cve_ids: list[str] = Field(default_factory=list, max_length=10)
+    auto: bool = False
 
 
 class StepOut(ORM):
@@ -272,6 +433,7 @@ class AssessmentSummary(ORM):
     connection_type: str
     server_environment: str
     cve_ids: list[str]
+    auto: bool = False
     status: str
     turn_count: int
     max_turns: int
@@ -293,23 +455,34 @@ class CveRefs(BaseModel):
     links: list[RefLink]
 
 
-class LabReproIn(BaseModel):
-    cve_id: str | None = Field(None, max_length=40)  # default: the first CVE that is not "Not Vulnerable"
-    refresh: bool = False  # bypass the 1 h in-memory cache and ask the model again
-
-
-class LabReproResponse(BaseModel):
-    """TEXT ONLY. VulnLoop never runs, pulls or mounts anything from this: the user reviews it and runs it in an isolated lab."""
-
-    cve_id: str
-    docker_compose_yaml: str  # rebuilt by the backend from a validated structure (never the model's raw text)
-    repro_steps_bash: str  # assembled by the backend; model-suggested steps pass a strict allowlist
-    safety_notes: list[str]
-    references: list[dict]  # NVD, MITRE and NVD-listed reference links (http/https only), each {url, label, tags, kind, exploit}
-    cached: bool = False
-
-
 class AssessmentOut(AssessmentSummary):
     final_report: FinalReport | None
     steps: list[StepOut]
     references: list[CveRefs] = []  # reference-only links per CVE; filled by the router, never fetched or executed
+
+
+class LiveStepOut(ORM):
+    """One live round: the command the AI chose + the real output it got back."""
+
+    id: int
+    step_no: int
+    status: str  # attack | done
+    reasoning: str
+    command: LiveCommand | None
+    command_blocked: bool
+    output: str | None
+    exit_code: int | None
+    observations: list[LiveObservation]
+    loot: list[LiveLoot]
+    created_at: datetime
+
+
+class LiveOut(BaseModel):
+    assessment_id: int
+    status: str | None  # None = never started, "running", "done"
+    turns: int  # rounds executed so far
+    max_rounds: int
+    model: str  # the model that runs the live mode (LIVE_AI_MODEL_ID or AI_MODEL_ID)
+    cve_ids: list[str] = []  # CVEs in scope (auto-discovered ones appear here as they are found)
+    report: LiveReport | None
+    steps: list[LiveStepOut]

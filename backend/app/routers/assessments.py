@@ -8,11 +8,11 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, Upl
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import ai, executor, export, investigation, labgen, refs
+from .. import ai, executor, export, investigation, live, nvd, refs
 from ..config import settings
 from ..db import get_db
 from ..models import Assessment, Cve, Server
-from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary, ExecResult, LabReproIn, LabReproResponse, LabRunIn
+from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary, ExecResult, LiveOut, LiveStepIn
 from .servers import _csrf_guard
 
 log = logging.getLogger("uvicorn.error")  # shows up in `docker compose logs backend`
@@ -66,12 +66,17 @@ async def _save_image(f: UploadFile) -> str:
 def create(body: AssessmentCreate, db: Session = Depends(get_db)):
     if not db.get(Server, body.server_id):
         raise HTTPException(404, "Server not found")
-    ids = list(dict.fromkeys(i.strip() for i in body.cve_ids))  # exact: Trivy also stores GHSA-xxxx (lowercase) ids
-    found = set(db.scalars(select(Cve.id).where(Cve.id.in_(ids))))
-    missing = [i for i in ids if i not in found]
-    if missing:
-        raise HTTPException(404, f"Unknown CVE(s): {', '.join(missing)}. Run Sync CVEs first.")
-    a = Assessment(server_id=body.server_id, cve_ids=ids)
+    ids = list(dict.fromkeys(i.strip() for i in body.cve_ids if i and i.strip()))  # exact: Trivy also stores GHSA-xxxx (lowercase) ids
+    if ids:
+        known = set(db.scalars(select(Cve.id).where(Cve.id.in_(ids))))
+        unknown = [i for i in ids if i not in known]
+        if unknown:  # CVEs picked from a recent NVD lookup are saved here, in one step
+            try:
+                nvd.upsert(db, unknown)
+            except nvd.Expired as e:
+                raise HTTPException(404, str(e))
+    # No CVE picked = AUTO: the AI maps the target, CVEs are discovered from the observed facts (NVD).
+    a = Assessment(server_id=body.server_id, cve_ids=ids, auto=bool(body.auto or not ids))
     db.add(a)
     db.commit()
     try:
@@ -94,19 +99,6 @@ def list_all(db: Session = Depends(get_db)):
 def get_one(aid: int, db: Session = Depends(get_db)):
     return _out(db, _get(db, aid))
 
-
-@router.post("/{aid}/lab-repro", response_model=LabReproResponse, dependencies=[Depends(_csrf_guard)])
-def lab_repro(aid: int, body: LabReproIn | None = None, db: Session = Depends(get_db)):
-    """Generate lab docker-compose + bash TEXT for one CVE of this assessment. It is never executed by this app:
-    labgen does not use the executor or docker. POST + X-VulnLoop because it costs an LLM call."""
-    a = _get(db, aid)
-    body = body or LabReproIn()
-    try:
-        return labgen.generate(db, a, body.cve_id, body.refresh)
-    except ValueError as e:
-        raise HTTPException(409 if "final report" in str(e) else 404, str(e))
-    except ai.AIError as e:
-        raise HTTPException(502, str(e))
 
 
 @router.get("/{aid}/export")
@@ -167,43 +159,10 @@ def run_step_command(aid: int, step_id: int, db: Session = Depends(get_db)):
     if not step.command:
         raise HTTPException(400, "This step has no command to run")
     try:
-        res = executor.run_readonly_command(a.server, step.command["command"], step_id=step.id)
+        res = executor.run_command(a.server, step.command["command"], step_id=step.id)
     except executor.ExecError as e:
         raise HTTPException(e.status, e.message)
     return {**res, "output": executor.format_output(res)}
-
-
-def _lab_flag() -> None:
-    if not settings.enable_active_pentest:
-        log.warning("lab_active REFUSED: ENABLE_ACTIVE_PENTEST is off")
-        raise HTTPException(403, "Active Lab Mode is disabled. Set ENABLE_ACTIVE_PENTEST=true in .env and restart (only for lab servers).")
-
-
-@router.post("/{aid}/active-verification/{idx}/run", response_model=ExecResult,
-             dependencies=[Depends(_csrf_guard), Depends(_lab_flag)])
-def run_lab_active(aid: int, idx: int, body: LabRunIn, db: Session = Depends(get_db)):
-    """Option 2 (opt-in): run one report probe on a LAB server. The command comes from the stored report, never the client."""
-    a = _get(db, aid)
-    s = a.server
-
-    def refuse(code: int, msg: str, why: str):
-        log.warning("lab_active REFUSED server=%s name=%r assessment=%s idx=%s code=%s why=%s", s.id, s.name, aid, idx, code, why)
-        raise HTTPException(code, msg)
-
-    if s.environment != "lab":
-        refuse(403, f"Active Lab Mode only runs on servers whose environment is 'lab' (this one is '{s.environment}').", "env")
-    if body.confirm_server_name != s.name:
-        refuse(403, "confirm_server_name does not match the server name exactly.", "name")
-    items = (a.final_report or {}).get("active_verification") if a.final_report else None
-    if a.final_report is None:
-        refuse(409, "Assessment has no final report yet.", "no_report")
-    if not items or not 0 <= idx < len(items):
-        refuse(404, "No such active verification item.", "idx")
-    try:
-        res = executor.run_readonly_command(s, items[idx]["command"], step_id=None, mode="lab_active")
-    except executor.ExecError as e:
-        raise HTTPException(e.status, e.message)
-    return {**res, "output": executor.format_output(res)}  # output is returned only: never stored
 
 
 @router.post("/{aid}/force-report", response_model=AssessmentOut)
@@ -213,3 +172,42 @@ def force_report(aid: int, db: Session = Depends(get_db)):
         raise HTTPException(409, "Assessment already has a final report")
     _turn(db, a, force=True)
     return _out(db, a)
+
+
+# ---------- Live mode (ENABLE_LIVE_EXEC, uncensored AI model only): the AI really runs commands ----------
+
+def _live_flag() -> None:
+    if not settings.enable_live_exec:
+        log.warning("live REFUSED: ENABLE_LIVE_EXEC is off")
+        raise HTTPException(403, "Live mode is disabled. Set ENABLE_LIVE_EXEC=true in .env and restart "
+                                 "(uncensored AI model only: it changes the target and there is no rollback).")
+
+
+@router.get("/{aid}/live", response_model=LiveOut)
+def get_live(aid: int, db: Session = Depends(get_db)):
+    """State of the live run (steps + report). Reading is always allowed; the flag gates execution."""
+    return live.state(_get(db, aid))
+
+
+@router.post("/{aid}/live/step", response_model=LiveOut, dependencies=[Depends(_csrf_guard), Depends(_live_flag)])
+def live_step(aid: int, body: LiveStepIn | None = None, db: Session = Depends(get_db)):
+    """Run ONE live round: the AI picks a command, the backend executes it on the target (SSH / local docker) and
+    feeds the output back. Call it until status == "done"; force=true demands the live report right now."""
+    a = _get(db, aid)
+    if a.server.connection_type == "manual":
+        raise HTTPException(400, "Live mode needs SSH or local Docker execution (this server is in manual mode).")
+    if a.live_status == "done":
+        raise HTTPException(409, "The live run already finished. Reset it first to run it again.")
+    try:
+        live.run_round(db, a, force=bool(body and body.force))
+    except ai.AIError as e:
+        db.rollback()
+        raise HTTPException(502, str(e))
+    return live.state(a)
+
+
+@router.delete("/{aid}/live", status_code=204, dependencies=[Depends(_csrf_guard), Depends(_live_flag)])
+def reset_live(aid: int, db: Session = Depends(get_db)):
+    """Forget this assessment's live run (steps + report) so it can be launched again. Triage is untouched."""
+    live.reset(db, _get(db, aid))
+    return Response(status_code=204)

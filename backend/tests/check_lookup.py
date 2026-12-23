@@ -9,7 +9,7 @@ TMP = tempfile.mkdtemp()
 os.environ.update(DATABASE_URL=f"sqlite:///{TMP}/t.db", UPLOAD_DIR=f"{TMP}/up", APP_SECRET_KEY="k")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from app.versions import (QueryError, accept_exact, accept_name, compare, cve_affects, in_range, parse_query,  # noqa: E402
+from app.versions import (QueryError, accept_name, compare, cve_affects, in_range, parse_query,  # noqa: E402
                           parse_version)
 
 
@@ -82,7 +82,7 @@ def cve(*matches):
     return {"id": "CVE-X", "configurations": [{"nodes": [{"operator": "OR", "cpeMatch": list(matches)}]}]} if matches else {"id": "CVE-X"}
 
 
-ng = accept_exact(["nginx_open_source", "nginx"])
+ng = accept_name("nginx")
 m, an = cve_affects(cve(cpe("nginx_open_source", versionStartIncluding="1.25.0", versionEndExcluding="1.25.6")), "1.25.5", ng)
 assert m and an and ">=1.25.0" in m.reason and "<1.25.6" in m.reason and "1.25.5" in m.reason, m
 assert cve_affects(cve(cpe("nginx_open_source", versionEndExcluding="1.25.0")), "1.25.5", ng) == (None, True)
@@ -96,7 +96,7 @@ assert m and "all versions" in m.reason                                        #
 assert cve_affects(cve(cpe("nginx_open_source", vulnerable=False, versionEndExcluding="2.0")), "1.0", ng)[0] is None
 assert cve_affects(cve(cpe("apache_http", versionEndExcluding="2.0", vendor="apache")), "1.0", ng) == (None, True)  # other product
 assert cve_affects(cve(cpe("nginx_open_source", "-")), "1.0", ng)[0] is None  # '-' = "no version", not "every version"
-assert cve_affects(cve(cpe("nginx_plus", versionStartIncluding="r27", versionEndExcluding="r31")), "30.0", accept_exact(["nginx_plus"]))[0] is None
+assert cve_affects(cve(cpe("nginx_plus", versionStartIncluding="r27", versionEndExcluding="r31")), "30.0", accept_name("nginx_plus"))[0] is None
 assert cve_affects({"id": "CVE-NEW"}, "1.0", ng) == (None, False)              # not analysed yet -> counted as unanalyzed
 assert cve_affects({"id": "CVE-NEW", "configurations": []}, "1.0", ng) == (None, False)
 assert cve_affects({"configurations": [{"nodes": [{"negate": True, "cpeMatch": [cpe("nginx_open_source")]}]}]}, "1.0", ng)[0] is None
@@ -110,13 +110,13 @@ print("part B ok")
 import httpx  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import cve_sync, nvd_lookup  # noqa: E402
+from app import nvd  # noqa: E402
 from app.db import SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Cve  # noqa: E402
 
 c = TestClient(app)
-cve_sync.nvd_wait = lambda: None  # throttle is tested separately below
+nvd.nvd_wait = lambda: None  # throttle is tested separately below
 CALLS: list[dict] = []
 MODE = {"status": 200, "exc": None, "headers": {}}
 
@@ -154,8 +154,8 @@ def fake_get(url, params=None, headers=None, timeout=None):
         return httpx.Response(MODE["status"], headers=MODE["headers"], request=httpx.Request("GET", url))
     if "cveId" in p:
         vs = FIX.get(p["cveId"], [])
-    elif "cpeName" in p:
-        vs = NGINX_CPE if ":nginx_open_source:" in p["cpeName"] else []
+    elif "keywordSearch" in p and p["keywordSearch"] == "nginx":
+        vs = NGINX_CPE
     elif "keywordSearch" in p:
         vs = [nvd_cve("CVE-2023-1111", [m("frobnicator", vendor="acme", versionEndExcluding="3.2")]),
               nvd_cve("CVE-2023-2222", [m("frobnicator", vendor="acme", versionEndExcluding="1.0")]),
@@ -177,7 +177,7 @@ d = r.json()
 assert d["kind"] == "cve" and len(d["items"]) == 1 and d["cached"] is False
 it = d["items"][0]
 assert it["id"] == "CVE-2026-123007" and it["severity"] == "CRITICAL" and it["cvss_score"] == 9.8 and it["source"] == "nvd"
-assert it["known_exploited"] is False and it["in_db"] is False and it["vendor"] == "acme" and it["product"] == "widget"
+assert it["known_exploited"] is False and it["vendor"] == "acme" and it["product"] == "widget"
 assert it["match"] == "exact CVE ID" and it["published_at"].startswith("2026-03-02")
 assert len(CALLS) == n0 + 1 and CALLS[-1]["cveId"] == "CVE-2026-123007"
 assert c.get("/api/cves/lookup", params={"q": "CVE-2026-999999"}).json()["items"] == []  # unknown id: empty, not an error
@@ -186,7 +186,7 @@ db = SessionLocal()
 assert db.get(Cve, "CVE-2026-123007") is None
 db.close()
 
-# ================= Case 2: nginx 1.25.5 (known product -> NVD cpeName, then local re-check) =================
+# ================= Case 2: nginx 1.25.5 (one keywordSearch, then local range re-check) =================
 n0 = len(CALLS)
 r = c.get("/api/cves/lookup", params={"q": "nginx 1.25.5"})
 assert r.status_code == 200, r.text
@@ -195,14 +195,13 @@ ids = [i["id"] for i in d["items"]]
 assert d["kind"] == "product_version"
 assert set(ids) == {"CVE-2024-31079", "CVE-2024-7347"}, ids          # 2013 range and unanalysed CVE excluded
 assert ids == ["CVE-2024-7347", "CVE-2024-31079"], ids                # newest first
-assert d["unanalyzed"] == 1 and d["truncated"] is False and "nginx_open_source" in d["note"]
+assert d["unanalyzed"] == 1 and d["truncated"] is False and "version ranges" in d["note"]
 by = {i["id"]: i for i in d["items"]}
 assert "1.25.5 is in affected range" in by["CVE-2024-7347"]["match"] and ">=1.5.13" in by["CVE-2024-7347"]["match"] and "<1.26.2" in by["CVE-2024-7347"]["match"]
 assert ">=1.25.0" in by["CVE-2024-31079"]["match"] and "<1.25.6" in by["CVE-2024-31079"]["match"]
 assert by["CVE-2024-7347"]["known_exploited"] is True and by["CVE-2024-31079"]["known_exploited"] is False   # KEV badge data
 sent = CALLS[n0:]
-assert any(s.get("cpeName") == "cpe:2.3:a:f5:nginx_open_source:1.25.5:*:*:*:*:*:*:*" and "isVulnerable" in s for s in sent), sent
-assert all("virtualMatchString" not in s and "keywordSearch" not in s for s in sent)
+assert len(sent) == 1 and sent[0].get("keywordSearch") == "nginx" and "cpeName" not in sent[0], sent
 # cache: same query (any case/spacing) costs zero NVD calls
 n1 = len(CALLS)
 d2 = c.get("/api/cves/lookup", params={"q": "  NGINX   1.25.5 "}).json()
@@ -212,7 +211,7 @@ assert d2["cached"] is True and len(CALLS) == n1 and [i["id"] for i in d2["items
 n0 = len(CALLS)
 d = c.get("/api/cves/lookup", params={"q": "frobnicator 3.0.1"}).json()
 assert [i["id"] for i in d["items"]] == ["CVE-2023-1111"], d["items"]   # 3.0.1 < 3.2 yes; < 1.0 no; other product no
-assert d["total_found"] == 3 and "not in the built-in CPE table" in d["note"]
+assert d["total_found"] == 3 and "version ranges" in d["note"]
 assert CALLS[n0].get("keywordSearch") == "frobnicator" and "cpeName" not in CALLS[n0]
 d = c.get("/api/cves/lookup", params={"q": "frobnicator"}).json()  # no version: not filtered, and says so
 assert d["kind"] == "keyword" and len(d["items"]) == 3 and "NOT filtered by version" in d["note"]
@@ -241,118 +240,121 @@ assert c.get("/api/cves/lookup", params={"q": "redis 6.2.5"}).status_code == 200
 
 # ================= cache TTL =================
 n0 = len(CALLS)
-real = nvd_lookup._now
-nvd_lookup._now = lambda: real() + nvd_lookup.TTL + 1
+real = nvd._now
+nvd._now = lambda: real() + nvd.TTL + 1
 try:
     d = c.get("/api/cves/lookup", params={"q": "nginx 1.25.5"}).json()
 finally:
-    nvd_lookup._now = real
+    nvd._now = real
 assert d["cached"] is False and len(CALLS) > n0, "expired cache entry must trigger a new NVD call"
-assert nvd_lookup.TTL == 3600
+assert nvd.TTL == 3600
 
 # ================= API key is sent when configured =================
 from app.config import settings  # noqa: E402
 
-nvd_lookup.clear_cache()
+nvd.clear_cache()
 settings.nvd_api_key = "KEY123"
 c.get("/api/cves/lookup", params={"q": "CVE-2026-123007"})
 assert CALLS[-1]["_hdr"] == {"apiKey": "KEY123"}
 settings.nvd_api_key = ""
-nvd_lookup.clear_cache()
+nvd.clear_cache()
 c.get("/api/cves/lookup", params={"q": "CVE-2026-123007"})
 assert CALLS[-1]["_hdr"] == {}
 
-# ================= throttle is shared with enrich_nvd =================
+
+
+# ================= throttle: NVD's public limit is enforced by nvd_wait =================
 import importlib  # noqa: E402
 
-importlib.reload(cve_sync)  # restore the real nvd_wait (the module-level mock replaced it)
-nvd_lookup.cve_sync = cve_sync
-src = open(os.path.join(os.path.dirname(__file__), "..", "app", "cve_sync.py"), encoding="utf-8").read()
-assert src.count("nvd_wait()") >= 2 and "time.sleep(delay)" not in src  # enrich_nvd paces through the same gate
+importlib.reload(nvd)  # restore the real nvd_wait (the module-level mock replaced it)
 slept = []
-real_sleep, cve_sync.time.sleep = cve_sync.time.sleep, slept.append  # record the requested wait instead of really sleeping
+real_sleep, nvd.time.sleep = nvd.time.sleep, slept.append  # record the requested wait instead of really sleeping
 try:
     settings.nvd_api_key = ""
-    cve_sync._last_call = 0.0
-    cve_sync.nvd_wait()
+    nvd._last_call = 0.0
+    nvd.nvd_wait()
     assert slept == [], "first call never waits"
-    cve_sync.nvd_wait()
+    nvd.nvd_wait()
     assert len(slept) == 1 and 6.0 < slept[0] <= 6.51, f"no key: 6.5 s gap, asked to sleep {slept}"
     slept.clear()
     settings.nvd_api_key = "K"
-    cve_sync._last_call = time.monotonic()
-    cve_sync.nvd_wait()
+    nvd._last_call = time.monotonic()
+    nvd.nvd_wait()
     assert len(slept) == 1 and 0.4 < slept[0] <= 0.71, f"with a key: 0.7 s gap, asked to sleep {slept}"
     slept.clear()
-    cve_sync._last_call = time.monotonic() - 5
-    cve_sync.nvd_wait()
+    nvd._last_call = time.monotonic() - 5
+    nvd.nvd_wait()
     assert slept == [], "no wait once the gap has elapsed"
 finally:
-    cve_sync.time.sleep = real_sleep
+    nvd.time.sleep = real_sleep
 settings.nvd_api_key = ""
-cve_sync.nvd_wait = lambda: None
-nvd_lookup.clear_cache()
+nvd.nvd_wait = lambda: None
+nvd.clear_cache()
 print("part E ok")
 
-# ================= save: the only DB write =================
-from app import export  # noqa: E402
-from app.models import Assessment  # noqa: E402
+# ================= upsert: the only DB write, IDs from a recent lookup only =================
+nvd.clear_cache()
+try:
+    with SessionLocal() as db:
+        nvd.upsert(db, ["CVE-2026-123007"])  # never looked up -> refuse (no client-injected data)
+    raise AssertionError("upsert accepted an id that was never looked up")
+except nvd.Expired as e:
+    assert "CVE-2026-123007" in str(e)
 
-nvd_lookup.clear_cache()
-assert c.post("/api/cves/lookup/save", json={"cve_ids": ["CVE-2026-123007"]}).status_code == 410  # never looked up -> refuse (no client-injected data)
-assert c.post("/api/cves/lookup/save", json={"cve_ids": []}).status_code == 422
-assert c.post("/api/cves/lookup/save", json={"cve_ids": [f"CVE-2026-{i:04d}" for i in range(11)]}).status_code == 422
-
-# a KEV row already in the DB (from Sync): save must keep KEV flag/source/required_action and its richer fields
+# a row already in the DB: upsert keeps its own fields and fills in only what is missing
 db = SessionLocal()
-db.add(Cve(id="CVE-2024-7347", description="kev text", severity="UNKNOWN", cvss_score=None, vendor="F5", product="NGINX",
-           known_exploited=True, required_action="Patch now", source="cisa", raw={"kev": {"cveID": "CVE-2024-7347"}}))
+db.add(Cve(id="CVE-2024-7347", description="old text", severity="UNKNOWN", cvss_score=None, vendor="F5", product="NGINX",
+           known_exploited=True, required_action="Patch now", source="nvd", raw={"nvd_old": True}))
 db.commit()
 db.close()
-d = c.get("/api/cves/lookup", params={"q": "nginx 1.25.5"}).json()
-in_db = {i["id"]: i["in_db"] for i in d["items"]}
-assert in_db == {"CVE-2024-7347": True, "CVE-2024-31079": False}
+c.get("/api/cves/lookup", params={"q": "nginx 1.25.5"})
 c.get("/api/cves/lookup", params={"q": "CVE-2026-123007"})
-r = c.post("/api/cves/lookup/save", json={"cve_ids": ["CVE-2024-7347", "CVE-2024-31079", "CVE-2026-123007", "CVE-2026-123007"]})
-assert r.status_code == 200 and r.json()["saved"] == ["CVE-2024-7347", "CVE-2024-31079", "CVE-2026-123007"], r.text
 db = SessionLocal()
+saved = nvd.upsert(db, ["CVE-2024-7347", "CVE-2024-31079", "CVE-2026-123007", "CVE-2026-123007"])
+assert saved == ["CVE-2024-7347", "CVE-2024-31079", "CVE-2026-123007"], saved
 k = db.get(Cve, "CVE-2024-7347")
-assert k.known_exploited is True and k.source == "cisa" and k.required_action == "Patch now" and k.raw["kev"] == {"cveID": "CVE-2024-7347"}
+assert k.known_exploited is True and k.required_action == "Patch now" and k.raw["nvd_old"] is True
 assert k.vendor == "F5" and k.product == "NGINX"                       # existing vendor/product untouched
 assert k.severity == "HIGH" and k.cvss_score == 7.5                    # filled in because it was UNKNOWN
 assert k.raw["nvd"]["affected"], "affected ranges stored so the AI prompt can use them"
 new = db.get(Cve, "CVE-2026-123007")
 assert new.source == "nvd" and new.known_exploited is False and new.severity == "CRITICAL" and new.cvss_score == 9.8
 assert new.description == "desc of CVE-2026-123007" and new.vendor == "acme" and new.published_at.year == 2026
-db.close()
 # a CVE that already has a good severity is not downgraded/overwritten by a later lookup
-db = SessionLocal()
-k = db.get(Cve, "CVE-2024-31079")
-k.severity, k.cvss_score = "CRITICAL", 9.9
+k2 = db.get(Cve, "CVE-2024-31079")
+k2.severity, k2.cvss_score = "CRITICAL", 9.9
 db.commit()
 db.close()
-c.post("/api/cves/lookup/save", json={"cve_ids": ["CVE-2024-31079"]})
-db = SessionLocal()
-assert db.get(Cve, "CVE-2024-31079").severity == "CRITICAL" and db.get(Cve, "CVE-2024-31079").cvss_score == 9.9
-db.close()
+c.get("/api/cves/lookup", params={"q": "nginx 1.25.5"})
+with SessionLocal() as db:
+    nvd.upsert(db, ["CVE-2024-31079"])
+    assert db.get(Cve, "CVE-2024-31079").severity == "CRITICAL" and db.get(Cve, "CVE-2024-31079").cvss_score == 9.9
 
-# ================= saved CVE works with Start Assessment + export (no schema change) =================
+# ================= Start Assessment saves a looked-up CVE on the fly + export =================
 sid = c.post("/api/servers", json={"name": "web1"}).json()["id"]
+FIX["CVE-2026-555555"] = [nvd_cve("CVE-2026-555555", [m("widget", vendor="acme", versionEndExcluding="2.0")],
+                                 published="2026-04-01T00:00:00.000", score=8.1, sev="HIGH")]
+db = SessionLocal()
+assert db.get(Cve, "CVE-2026-555555") is None
+db.close()
+assert c.get("/api/cves/lookup", params={"q": "CVE-2026-555555"}).status_code == 200
 import app.ai as ai  # noqa: E402
 from app.schemas import AIResponse  # noqa: E402
 
 ai.call = lambda msgs: (AIResponse.model_validate({"status": "need_more_info", "reasoning": "need version",
                                                       "next_command": {"purpose": "v", "command": "nginx -v 2>&1"}}), "{}")
-r = c.post("/api/assessments", json={"server_id": sid, "cve_ids": ["CVE-2026-123007", "CVE-2024-7347"]})
+r = c.post("/api/assessments", json={"server_id": sid, "cve_ids": ["CVE-2026-555555", "CVE-2024-7347"]})
 assert r.status_code == 201, r.text
 exp = c.get(f"/api/assessments/{r.json()['id']}/export?format=json").json()
-assert [x["id"] for x in exp["cves"]] == ["CVE-2026-123007", "CVE-2024-7347"]
-assert exp["cves"][0]["severity"] == "CRITICAL"
-# an NVD id that was only looked up (never saved) is still rejected by Start Assessment, as before
-assert c.post("/api/assessments", json={"server_id": sid, "cve_ids": ["CVE-2099-9999"]}).status_code == 404
+assert [x["id"] for x in exp["cves"]] == ["CVE-2026-555555", "CVE-2024-7347"]
+assert exp["cves"][0]["severity"] == "HIGH" and exp["cves"][0]["vendor"] == "acme"
+# an id that was never looked up (and is not in the DB) is refused, with a clear message
+r = c.post("/api/assessments", json={"server_id": sid, "cve_ids": ["CVE-2099-9999"]})
+assert r.status_code == 404 and "Unknown CVE" in r.json()["detail"], r.text
 
 # ================= unchanged endpoints =================
 assert c.get("/api/cves/CVE-2026-123007").json()["source"] == "nvd"
 assert c.get("/api/cves", params={"q": "123007"}).json()["total"] == 1
 assert c.get("/api/health").status_code == 200
 print("ok: lookup checks passed")
+

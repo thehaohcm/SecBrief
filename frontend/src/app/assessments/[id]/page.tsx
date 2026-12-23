@@ -1,10 +1,9 @@
-﻿"use client";
+"use client";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { FileText, Flame, ImagePlus, Loader2, Send, X } from "lucide-react";
-import { api, errMsg, guard, imgUrl, SEV, VERDICT, type Assessment, type Cve, type ExecResult, type Fact, type Finding, type LabRepro } from "@/lib/api";
+import { api, errMsg, guard, imgUrl, SEV, VERDICT, type Assessment, type Cve, type ExecResult, type Fact, type Finding } from "@/lib/api";
 import { ExportMenu } from "./export-menu";
-import { LabModal } from "./lab-modal";
-import { LabReproModal } from "./lab-repro-modal";
+import { LivePanel } from "./live-panel";
 import { BlockedNotice, CommandBox, ReportView } from "./parts";
 
 export default function Workspace({ params }: { params: Promise<{ id: string }> }) {
@@ -17,11 +16,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [executing, setExecuting] = useState(false);
-  const [labEnabled, setLabEnabled] = useState(false);  // /health.active_pentest_enabled
-  const [labIdx, setLabIdx] = useState<number | null>(null);  // report item awaiting typed confirmation
-  const [labBusy, setLabBusy] = useState(false);
-  const [labResult, setLabResult] = useState<{ idx: number; text: string } | null>(null);
-  const [repro, setRepro] = useState<{ cve: string; data: LabRepro | null; busy: boolean; error: string | null } | null>(null);
+  const [liveEnabled, setLiveEnabled] = useState(false);  // /health.live_exec_enabled
   const [err, setErr] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
 
@@ -40,8 +35,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
       .catch((e) => setErr(errMsg(e)));
   }, [refresh]);
 
-  useEffect(() => { api<{ active_pentest_enabled?: boolean }>("/health").then((h) => setLabEnabled(!!h.active_pentest_enabled)).catch(() => {}); }, []);
-
+  useEffect(() => { api<{ live_exec_enabled?: boolean }>("/health").then((h) => setLiveEnabled(!!h.live_exec_enabled)).catch(() => {}); }, []);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [a?.steps.length]);
 
   async function run(path: string, init: RequestInit) {
@@ -62,29 +56,6 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
     } catch (e) { setErr(errMsg(e)); } finally { setExecuting(false); }
   }
 
-  // Lab Repro Script: the backend asks the AI for TEXT (compose + bash). Nothing is executed anywhere.
-  async function genRepro(cve: string, refresh = false) {
-    setRepro({ cve, data: null, busy: true, error: null });
-    try {
-      const data = await api<LabRepro>(`/assessments/${id}/lab-repro`, {
-        method: "POST", headers: { "X-VulnLoop": "1", "Content-Type": "application/json" }, body: JSON.stringify({ cve_id: cve || null, refresh }),
-      });
-      setRepro({ cve: data.cve_id, data, busy: false, error: null });
-    } catch (e) { setRepro({ cve, data: null, busy: false, error: errMsg(e) }); }
-  }
-
-  // Option 2. The server re-checks flag, env == lab, exact name and guardrail; the command is read from the saved report.
-  async function runLab(typedName: string) {
-    if (labIdx == null) return;
-    setLabBusy(true); setErr("");
-    try {
-      const r = await api<ExecResult>(`/assessments/${id}/active-verification/${labIdx}/run`, {
-        method: "POST", headers: { "X-VulnLoop": "1", "Content-Type": "application/json" }, body: JSON.stringify({ confirm_server_name: typedName }),
-      });
-      setLabResult({ idx: labIdx, text: r.output }); setLabIdx(null);
-    } catch (e) { setErr(errMsg(e)); setLabIdx(null); } finally { setLabBusy(false); }
-  }
-
   function submit() {
     const fd = new FormData();
     if (text.trim()) fd.append("text", text);
@@ -103,6 +74,11 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
       <aside className="space-y-4 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto">
         <div className="card space-y-3 p-3">
           <h2 className="text-sm font-semibold">Assessment #{a.id} <span className="font-normal text-zinc-500">on</span> {a.server_name}</h2>
+          {cves.length === 0 && (
+            <p className="border-t border-zinc-800 pt-2 text-xs text-zinc-500">
+              {a.auto ? "AUTO discovery: no CVE selected. CVEs found from the observed facts (NVD) will appear here." : "No CVEs."}
+            </p>
+          )}
           {cves.map((c) => (
             <div key={c.id} className="space-y-1 border-t border-zinc-800 pt-2 text-xs">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -131,7 +107,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
             {facts.map((f) => (
               <div key={f.id} className="flex gap-2"><span className="w-2/5 break-all font-mono text-emerald-300">{f.key}</span><span className="flex-1 break-all">{f.value}</span></div>
             ))}
-            {facts.length === 0 && <p className="text-zinc-500">None yet.</p>}
+            {facts.length === 0 && <p className="text-zinc-500">Collected automatically by the triage.</p>}
           </div>
         </div>
       </aside>
@@ -177,6 +153,7 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
               </div>
             )}
 
+
             {running && i === a.steps.length - 1 && (
               <div className="no-print space-y-2 border-t border-zinc-800 pt-3">
                 <textarea className="inp font-mono text-xs" rows={5} value={text} onChange={(e) => setText(e.target.value)}
@@ -204,16 +181,8 @@ export default function Workspace({ params }: { params: Promise<{ id: string }> 
 
         {busy && <p className="flex items-center gap-2 text-sm text-zinc-400"><Loader2 size={14} className="animate-spin" /> AI is thinking...</p>}
         {err && <p className="whitespace-pre-wrap text-sm text-red-400">{err}</p>}
-        {a.final_report && (
-          <ReportView r={a.final_report} refs={a.references} onRepro={() => genRepro("")} lab={{ canLab: labEnabled && a.server_environment === "lab" && a.connection_type !== "manual", onRun: setLabIdx, result: labResult }} />
-        )}
-        {repro && (
-          <LabReproModal cves={a.cve_ids} cveId={repro.cve || a.cve_ids[0]} onCve={(c) => genRepro(c)} data={repro.data} busy={repro.busy} error={repro.error}
-            onRefresh={() => genRepro(repro.cve, true)} onClose={() => setRepro(null)} />
-        )}
-        {labIdx != null && a.final_report?.active_verification?.[labIdx] && (
-          <LabModal serverName={a.server_name} command={a.final_report.active_verification[labIdx].command} busy={labBusy} onConfirm={runLab} onCancel={() => setLabIdx(null)} />
-        )}
+        {a.final_report && <ReportView r={a.final_report} refs={a.references} />}
+        {liveEnabled && <LivePanel aid={a.id} serverName={a.server_name} connectionType={a.connection_type} onFinished={() => { void refresh(); }} />}
         <div ref={bottom} />
       </section>
     </div>

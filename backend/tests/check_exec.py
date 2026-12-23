@@ -77,7 +77,7 @@ for url, m in ((f"/api/servers/{did}/test-connection", "post"), (f"/api/servers/
 calls = []
 
 
-def fake_run(argv):
+def fake_run(argv, timeout=None):
     calls.append(argv)
     if argv[:2] == ["docker", "inspect"]:
         return {"exit_code": 0, "stdout": "true\n", "stderr": "", "truncated": False}
@@ -128,8 +128,8 @@ r = c.post(f"/api/assessments/{a2id}/steps/{smid}/run", headers=H)
 assert r.status_code == 400 and "manual" in r.json()["detail"], r.text
 assert c.get(f"/api/assessments/{a2id}").json()["connection_type"] == "manual"
 # test-connection: failing inspect -> ok false; healthy -> ok true
-executor._run_local = lambda argv: ({"exit_code": 1, "stdout": "", "stderr": "Error: No such container: web1", "truncated": False}
-                                    if argv[1] == "inspect" else fake_run(argv))
+executor._run_local = lambda argv, timeout=None: ({"exit_code": 1, "stdout": "", "stderr": "Error: No such container: web1", "truncated": False}
+                                                  if argv[1] == "inspect" else fake_run(argv))
 assert c.post(f"/api/servers/{did}/test-connection", headers=H).json()["ok"] is False
 executor._run_local = fake_run
 assert c.post(f"/api/servers/{did}/test-connection", headers=H).json()["ok"] is True
@@ -217,9 +217,9 @@ assert res == {"exit_code": 0, "stdout": "hello\n", "stderr": "", "truncated": F
 seen = []
 executor._ssh_connect = lambda server, allow_pin: (seen.append(allow_pin) or Client(b"ok\n"), None)
 srv.connection_type, srv.id = "ssh", 9
-assert executor.run_readonly_command(srv, "uname -a")["stdout"] == "ok\n" and seen == [False]
+assert executor.run_command(srv, "uname -a")["stdout"] == "ok\n" and seen == [False]
 try:
-    executor.run_readonly_command(srv, "cat /etc/shadow")
+    executor.run_command(srv, "cat /etc/shadow")
     raise SystemExit("guardrail skipped")
 except executor.ExecError as e:
     assert e.status == 400 and len(seen) == 1

@@ -33,10 +33,7 @@ SECRET_ENC, HOSTKEY = "ENCSENTINEL-gAAAA-77c1", "ssh-ed25519 HOSTKEYSENTINEL+5d2
 NOTES, SSH_HOST, SSH_USER, RAW = "NOTES-SENTINEL-internal-wiki", "ssh-sentinel.corp.internal", "ssh_user_sentinel", "RAWOUT-SENTINEL"
 LEAK = [SECRET_ENC, HOSTKEY, "HOSTKEYSENTINEL", NOTES, SSH_HOST, SSH_USER, RAW, "has_secret", "ssh_secret", "ssh_host_key"]
 REPORT = {"verdict": "Vulnerable", "per_cve": [{"cve_id": "CVE-2021-0001", "verdict": "Vulnerable", "note": "n|ote"}],
-          "risk_summary": "Remote code execution.", "verification_steps": ["check version"],
-          "remediation_steps": ["upgrade libfoo to 1.2"], "rollback_steps": ["downgrade"],
-          "active_verification": [{"cve_id": "CVE-2021-0001", "tool": "curl", "purpose": "probe", "lab_runnable": True,
-                                   "command": "curl -si http://127.0.0.1:8080/x", "note": "LAB ONLY - do not run on production"}]}
+          "risk_summary": "Remote code execution.", "remediation_steps": ["upgrade libfoo to 1.2"]}
 
 
 def seed(name, report=True, output="uname -a output\nLinux x 5.15", **kw):
@@ -87,10 +84,8 @@ assert d["server"] == {"name": "web-prod", "environment": "lab", "os": "Ubuntu 2
 assert d["cves"][0]["id"] == "CVE-2021-0001" and d["cves"][0]["severity"] == "CRITICAL"
 f = d["findings"][0]
 assert (f["pkg_name"], f["installed_version"], f["fixed_version"], f["target"]) == ("libfoo", "1.0", "1.2", "nginx:1.18")
-assert d["final_report"]["remediation_steps"] == ["upgrade libfoo to 1.2"] and d["final_report"]["rollback_steps"] == ["downgrade"]
-av = d["final_report"]["active_verification"]
-assert av["label"] == "MANUAL / LAB ONLY" and "Do NOT run on production" in av["warning"] and av["items"][0]["command"].startswith("curl")
-assert "lab_runnable" not in av["items"][0]
+assert d["final_report"]["remediation_steps"] == ["upgrade libfoo to 1.2"] and d["final_report"]["risk_summary"] == "Remote code execution."
+assert set(d["final_report"]) == {"verdict", "per_cve", "risk_summary", "remediation_steps"}
 assert d["server_facts"][0]["key"] == "pkg.libfoo.version" and "raw_output" not in d["server_facts"][0]
 st = d["steps"][0]
 assert st["command"] == {"purpose": "os", "command": "uname -a"} and st["screenshot_file"] == "shot1.png" and st["user_output"].startswith("uname -a")
@@ -99,10 +94,10 @@ assert st["command"] == {"purpose": "os", "command": "uname -a"} and st["screens
 md = r.text
 for needle in ("# VulnLoop assessment #", "## Metadata", "finished", "## Server", "web-prod", "web1", "## CVEs", "CVE-2021-0001", "CRITICAL",
                "## Findings (Trivy)", "libfoo", "nginx:1.18", "## Final report", "**Verdict: Vulnerable**", "### Remediation",
-               "upgrade libfoo to 1.2", "### Rollback", "ACTIVE VERIFICATION (MANUAL / LAB ONLY)", "Do NOT run on production",
-               "curl -si http://127.0.0.1:8080/x", "## Server facts", "pkg.libfoo.version", "## Investigation timeline", "### Step 1",
+               "upgrade libfoo to 1.2", "## Server facts", "pkg.libfoo.version", "## Investigation timeline", "### Step 1",
                "uname -a", "Linux x 5.15", "shot1.png", "Review and redact"):
     assert needle in md, needle
+assert "## Live attack" not in md and d["live"] is None, "no live section when the live mode never ran"
 assert "1.0 \\| old" in md and "n\\|ote" in md, "pipes inside table cells must be escaped"
 
 # --- NO LEAKS (md + json, finished and running) ---
@@ -113,7 +108,7 @@ for text in (md, rj.text, rr.text, rrj.text):
         assert s not in text, f"LEAK: {s!r}"
 
 # --- running assessment: exportable, status stated, no final report ---
-assert rr.status_code == 200 and "running" in rr.text and "No final report yet" in rr.text and "ACTIVE VERIFICATION" not in rr.text
+assert rr.status_code == 200 and "running" in rr.text and "No final report yet" in rr.text and "## Final report" in rr.text
 dj = rrj.json()
 assert dj["assessment"]["status"] == "running" and dj["final_report"] is None and "still running" in dj["assessment"]["note"]
 print("part 2 ok")

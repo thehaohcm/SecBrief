@@ -39,6 +39,11 @@ _ADDED_COLUMNS = {
         ("ssh_secret_encrypted", "TEXT"),
         ("ssh_host_key", "TEXT"),
     ],
+    "assessments": [
+        ("live_status", "TEXT"),
+        ("live_report", "JSON"),
+        ("auto", "INTEGER NOT NULL DEFAULT 0"),
+    ],
 }
 
 

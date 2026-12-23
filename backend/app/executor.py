@@ -1,12 +1,13 @@
-"""Run an AI-proposed read-only command on the target. Called ONLY from an explicit user click (Run button).
+"""Run an AI-proposed command on the target. Called from an explicit user click (Run) or by the live mode loop.
 
-Every command passes guardrail.check first. 30 s timeout, 32 KB output cap.
-ponytail: blocklist is not a sandbox; the human reviews the command before clicking Run.
+Every command passes guardrail.check first (policy readonly | live). 30 s timeout (live: settings.live_cmd_timeout),
+32 KB output cap. ponytail: blocklist is not a sandbox.
 """
 import io
 import logging
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import threading
@@ -65,7 +66,8 @@ def _result(out: bytes, err: bytes, exit_code, truncated: bool) -> dict:
 
 # ---------- local docker ----------
 
-def _run_local(argv: list[str]) -> dict:
+def _run_local(argv: list[str], timeout: int | None = None) -> dict:
+    timeout = TIMEOUT if timeout is None else timeout
     p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     bufs = {"out": bytearray(), "err": bytearray()}
     caps = {"out": MAX_OUT, "err": ERR_CAP}
@@ -87,11 +89,11 @@ def _run_local(argv: list[str]) -> dict:
     for t in threads:
         t.start()
     try:
-        p.wait(timeout=TIMEOUT)
+        p.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         p.kill()
         p.wait()
-        raise ExecError(f"Command timed out after {TIMEOUT}s.", 504) from None
+        raise ExecError(f"Command timed out after {timeout}s.", 504) from None
     finally:
         for t in threads:
             t.join(timeout=2)
@@ -100,10 +102,19 @@ def _run_local(argv: list[str]) -> dict:
     return _result(bytes(bufs["out"]), bytes(bufs["err"]), None if over.is_set() else p.returncode, over.is_set())
 
 
-def _docker_exec(server, command: str) -> dict:
+def _with_remote_timeout(command: str, timeout: int) -> str:
+    """Run the command under `timeout N sh -c '<cmd>'` ON THE TARGET, so a timeout (or an output-overflow kill) also
+    kills the command's children; killing the local docker/ssh client alone leaves them running on the target.
+    Only used for the live policy on POSIX targets (Windows cmd/PowerShell has no `timeout N sh -c`)."""
+    return f"timeout {int(timeout)} sh -c {shlex.quote(command)}"
+
+
+def _docker_exec(server, command: str, timeout: int | None = None, wrap: bool = False) -> dict:
     _require_docker(server)
+    t = TIMEOUT if timeout is None else timeout
+    inner = _with_remote_timeout(command, t) if wrap else command
     # List args, no host shell. Name is regex-validated and starts alnum, so it cannot be parsed as a flag.
-    res = _run_local(["docker", "exec", server.container_name, "sh", "-c", command])
+    res = _run_local(["docker", "exec", server.container_name, "sh", "-c", inner], t + 5 if wrap else t)
     err = res["stderr"].lower()
     if res["exit_code"] in (125, 126, 127) and ("no such container" in err or "is not running" in err):
         raise ExecError(res["stderr"].strip()[:300] or "docker exec failed", 502)
@@ -187,12 +198,15 @@ def _ssh_connect(server, allow_pin: bool):
     return client, policy
 
 
-def _ssh_exec(client, command: str) -> dict:
+def _ssh_exec(client, command: str, timeout: int | None = None) -> dict:
     paramiko = _paramiko()
-    deadline = time.monotonic() + TIMEOUT
+    timeout = TIMEOUT if timeout is None else timeout
+    deadline = time.monotonic() + timeout
     try:
         chan = client.get_transport().open_session(timeout=10)
         chan.exec_command(command)
+        if hasattr(chan, "shutdown_write"):
+            chan.shutdown_write()  # EOF on stdin: a command that reads input fails fast instead of hanging until timeout
     except (paramiko.SSHException, OSError, EOFError) as e:
         raise ExecError(f"SSH exec failed: {e}"[:300], 502) from None
     out, err, truncated = bytearray(), bytearray(), False
@@ -211,7 +225,7 @@ def _ssh_exec(client, command: str) -> dict:
             if chan.exit_status_ready() and not chan.recv_ready() and not chan.recv_stderr_ready():
                 break
             if time.monotonic() > deadline:
-                raise ExecError(f"Command timed out after {TIMEOUT}s.", 504)
+                raise ExecError(f"Command timed out after {timeout}s.", 504)
             if not got:
                 time.sleep(0.05)
         code = chan.recv_exit_status() if (not truncated and chan.exit_status_ready()) else None
@@ -252,34 +266,39 @@ def test_connection(server) -> dict:
         return {"ok": False, "message": e.message}
 
 
-def run_readonly_command(server, command: str, step_id: int | None = None, mode: str = "readonly") -> dict:
+def run_command(server, command: str, step_id: int | None = None, policy: str = "readonly",
+                timeout: int | None = None) -> dict:
     """Guardrail -> execute -> {exit_code, stdout, stderr, truncated}. Raises ExecError.
 
-    mode "lab_active" uses the lab guardrail (loopback-only curl may POST). The caller must already have enforced
-    ENABLE_ACTIVE_PENTEST, environment == "lab" and the typed server name; this only re-checks the command.
+    policy "readonly" (triage: nothing may change) or "live" (ENABLE_LIVE_EXEC: real attack, irreversible
+    destruction still blocked). The caller enforces the feature flag; this only re-checks the command.
     """
-    reason = guardrail.check(command, lab=(mode == "lab_active"))
+    reason = guardrail.check(command, policy=policy)
     if reason:
-        log.warning("exec REFUSED server=%s step=%s mode=%s reason=%s cmd=%r", server.id, step_id, mode, reason, command[:300])
+        log.warning("exec REFUSED server=%s step=%s policy=%s reason=%s cmd=%r", server.id, step_id, policy, reason, command[:300])
         raise ExecError(f"Blocked by guardrail: {reason}", 400)
     if server.connection_type not in ("local_docker", "ssh"):
         raise ExecError("This server is in manual mode; run the command yourself and paste the output.", 400)
+    timeout = TIMEOUT if timeout is None else int(timeout)
+    windows = "windows" in (server.os or "").lower()
+    wrap = policy == "live" and not windows  # on-target timeout wrapper, POSIX only
     started = time.monotonic()
     code = "error"
     try:
         if server.connection_type == "local_docker":
-            res = _docker_exec(server, command)
+            res = _docker_exec(server, command, timeout, wrap=wrap)
         else:
             client, _ = _ssh_connect(server, allow_pin=False)
             try:
-                res = _ssh_exec(client, command)
+                res = _ssh_exec(client, _with_remote_timeout(command, timeout) if wrap else command,
+                                timeout + 5 if wrap else timeout)
             finally:
                 client.close()
         code = res["exit_code"]
         return res
     finally:  # audit: what ran and the result code; never the output or any secret
-        log.info("exec server=%s name=%r type=%s step=%s mode=%s exit=%s ms=%d cmd=%r", server.id, server.name,
-                 server.connection_type, step_id, mode, code, (time.monotonic() - started) * 1000, command[:300])
+        log.info("exec server=%s name=%r type=%s step=%s policy=%s exit=%s ms=%d cmd=%r", server.id, server.name,
+                 server.connection_type, step_id, policy, code, (time.monotonic() - started) * 1000, command[:300])
 
 
 def format_output(res: dict) -> str:

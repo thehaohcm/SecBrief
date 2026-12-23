@@ -13,7 +13,7 @@ export type Cve = {
   id: string; description: string; severity: string; cvss_score: number | null; vendor: string; product: string;
   published_at: string | null; known_exploited: boolean; required_action: string; source: string;
 };
-export type LookupItem = Cve & { match: string | null; in_db: boolean };
+export type LookupItem = Cve & { match: string | null };
 export type LookupResult = {
   query: string; kind: "cve" | "product_version" | "keyword"; items: LookupItem[]; total_found: number;
   truncated: boolean; unanalyzed: number; note: string | null; cached: boolean;
@@ -32,21 +32,37 @@ export type Step = {
   command: Command | null; command_blocked: boolean; user_text: string | null; user_image_path: string | null;
   extracted_facts: { key: string; value: string }[];
 };
-export type ActiveVerification = { cve_id: string; tool: string; purpose: string; command: string; note: string; lab_runnable: boolean };
 export type Report = {
-  verdict: string; per_cve: { cve_id: string; verdict: string; note: string }[]; risk_summary: string;
-  verification_steps: string[]; remediation_steps: string[]; rollback_steps: string[]; active_verification?: ActiveVerification[];
+  verdict: string; per_cve: { cve_id: string; verdict: string; note: string }[]; risk_summary: string; remediation_steps: string[];
 };
 export type Summary = {
-  id: number; server_id: number; server_name: string; connection_type: ConnType; server_environment: Server["environment"]; cve_ids: string[]; status: "running" | "reported";
+  id: number; server_id: number; server_name: string; connection_type: ConnType; server_environment: Server["environment"]; cve_ids: string[]; auto: boolean; status: "running" | "reported";
   turn_count: number; max_turns: number; verdict: string | null; created_at: string;
 };
 export type RefLink = { url: string; label: string; tags: string[]; kind: "standard" | "nvd"; exploit: boolean };
 export type CveRefs = { cve_id: string; links: RefLink[] };
-export type LabRepro = {
-  cve_id: string; docker_compose_yaml: string; repro_steps_bash: string; safety_notes: string[]; references: RefLink[]; cached: boolean;
+/** Live mode (ENABLE_LIVE_EXEC): the AI really runs commands on the target, one executed command per round. */
+export type LiveCommand = { cve_id: string; technique: string; purpose: string; command: string; timeout_s: number | null };
+export type LiveObservation = { cve_id: string; technique: string; evidence: string; success: boolean; note: string };
+export type LiveLoot = { key: string; value: string };
+export type LiveExploit = { cve_id: string; technique: string; command: string; evidence: string; impact: string };
+export type LiveCveVerdict = { cve_id: string; status: string; note: string };
+export type LiveFinding = { title: string; severity: string; detail: string; evidence: string };
+export type LiveReport = {
+  summary: string; risk: string; per_cve: LiveCveVerdict[]; exploited: LiveExploit[]; extra_findings: LiveFinding[];
+  foothold: string; privilege: string; loot: string[]; next_steps: string[];
+};
+export type LiveStep = {
+  id: number; step_no: number; status: "attack" | "done"; reasoning: string; command: LiveCommand | null; command_blocked: boolean;
+  output: string | null; exit_code: number | null; observations: LiveObservation[]; loot: LiveLoot[]; created_at: string;
+};
+export type Live = {
+  assessment_id: number; status: "running" | "done" | null; turns: number; max_rounds: number; model: string;
+  cve_ids: string[]; report: LiveReport | null; steps: LiveStep[];
 };
 export type Assessment = Summary & { final_report: Report | null; steps: Step[]; references: CveRefs[] };
+
+
 
 /** Defence in depth: the backend already filters, but a link is only ever rendered if it is plain http(s). */
 export const isHttpUrl = (u: string) => { try { return ["http:", "https:"].includes(new URL(u).protocol); } catch { return false; } };

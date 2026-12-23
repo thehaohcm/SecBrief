@@ -12,7 +12,12 @@ class Settings(BaseSettings):
     max_turns: int = 5
     app_secret_key: str = ""  # any string; Fernet key is derived from it (SHA-256)
     enable_local_docker_exec: bool = False  # also requires the docker.sock mount in docker-compose.yml
-    enable_active_pentest: bool = False  # Lab Active mode: also needs server.environment == "lab" + typed server name
+    # Live mode (OFF by default): after the triage the AI REALLY runs commands on the target (exploits, escalation,
+    # enumeration). Uncensored AI model only: a censored model refuses to write real payloads. No rollback.
+    enable_live_exec: bool = False
+    live_ai_model_id: str = ""  # optional separate model for live mode; empty = AI_MODEL_ID
+    live_max_rounds: int = 10  # executed commands before the live report is forced
+    live_cmd_timeout: int = 90  # seconds per live command
 
 
 settings = Settings()

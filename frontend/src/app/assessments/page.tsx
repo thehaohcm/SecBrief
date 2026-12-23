@@ -23,7 +23,7 @@ export default function Assessments() {
           <div key={a.id} className="flex items-center gap-3 p-3 text-sm">
             <Link href={`/assessments/${a.id}`} className="flex-1 hover:text-emerald-300">
               <span className="font-mono text-zinc-500">#{a.id}</span> <b>{a.server_name}</b>
-              <span className="ml-2 font-mono text-xs text-zinc-400">{a.cve_ids.join(", ")}</span>
+              <span className="ml-2 font-mono text-xs text-zinc-400">{a.cve_ids.join(", ") || (a.auto ? "auto-discovery" : "")}</span>
             </Link>
             <span className="text-xs text-zinc-500">{new Date(a.created_at).toLocaleString()}</span>
             {a.verdict

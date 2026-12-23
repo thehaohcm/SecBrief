@@ -128,12 +128,20 @@ class Assessment(Base):
     turn_count: Mapped[int] = mapped_column(Integer, default=0)
     verdict: Mapped[str | None] = mapped_column(String(32), nullable=True)
     final_report: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # Live mode (ENABLE_LIVE_EXEC). Any new column here must also be listed in db.ensure_columns().
+    live_status: Mapped[str | None] = mapped_column(String(16), nullable=True)  # None | running | done
+    live_report: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # Auto assessment: no CVE was picked by the user; CVEs are discovered from the observed facts (NVD).
+    auto: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
     finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
     server: Mapped[Server] = relationship()
     steps: Mapped[list["AssessmentStep"]] = relationship(
         order_by="AssessmentStep.step_no", cascade="all, delete-orphan"
+    )
+    live_steps: Mapped[list["LiveStep"]] = relationship(
+        order_by="LiveStep.step_no", cascade="all, delete-orphan"
     )
 
     @property
@@ -169,4 +177,24 @@ class AssessmentStep(Base):
     user_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     user_image_path: Mapped[str | None] = mapped_column(String(200), nullable=True)
     extracted_facts: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+
+
+class LiveStep(Base):
+    """Live mode (ENABLE_LIVE_EXEC): row N = the AI's chosen command + the REAL output executed on the target."""
+
+    __tablename__ = "live_steps"
+    __table_args__ = (UniqueConstraint("assessment_id", "step_no"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    assessment_id: Mapped[int] = mapped_column(ForeignKey("assessments.id", ondelete="CASCADE"), index=True)
+    step_no: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(16))  # attack | done
+    reasoning: Mapped[str] = mapped_column(Text, default="")
+    command: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    command_blocked: Mapped[bool] = mapped_column(Boolean, default=False)
+    output: Mapped[str | None] = mapped_column(Text, nullable=True)  # stdout+stderr as the AI saw it (capped)
+    exit_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    observations: Mapped[list] = mapped_column(JSON, default=list)
+    loot: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)

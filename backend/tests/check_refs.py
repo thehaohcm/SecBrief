@@ -8,7 +8,7 @@ TMP = tempfile.mkdtemp()
 os.environ.update(DATABASE_URL=f"sqlite:///{TMP}/t.db", UPLOAD_DIR=f"{TMP}/up", APP_SECRET_KEY="k")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from app import cve_sync, refs  # noqa: E402
+from app import nvd, refs  # noqa: E402
 
 # ---------- safe_url: http/https only ----------
 OK = ["http://example.com/a", "https://nvd.nist.gov/vuln/detail/CVE-2021-1", "https://github.com/o/r/pull/1?x=1&y=2#frag",
@@ -40,14 +40,14 @@ assert not refs.is_exploit("https://vendor.example/advisory", ["Vendor Advisory"
 assert not refs.is_exploit("https://notgithub.com/x", []) and not refs.is_exploit("https://evilgithub.com/x", [])  # suffix must be a real subdomain
 
 # ---------- extract() from an NVD 2.0 cve object ----------
-def nvd(refs_list):
+def nvd_doc(refs_list):
     return {"id": "CVE-2024-0001", "references": refs_list}
 
 
 many = [{"url": f"https://example.com/{i}", "source": "x", "tags": ["Third Party Advisory"]} for i in range(20)]
-got = refs.extract(nvd(many))
+got = refs.extract(nvd_doc(many))
 assert len(got) == refs.MAX_REFS == 8 and all(set(g) == {"url", "tags"} for g in got)
-mixed = refs.extract(nvd([
+mixed = refs.extract(nvd_doc([
     {"url": "javascript:alert(1)", "tags": ["Exploit"]},
     {"url": "https://vendor.example/adv", "tags": ["Vendor Advisory"]},
     {"url": "data:text/html;base64,PHNjcmlwdD4=", "tags": []},
@@ -68,10 +68,10 @@ print("part 1 ok")
 cve_obj = {"id": "CVE-2024-0001", "descriptions": [{"lang": "en", "value": "d"}], "references": [
     {"url": "https://www.exploit-db.com/exploits/1", "tags": ["Exploit"]}, {"url": "javascript:alert(1)", "tags": ["Exploit"]},
     {"url": "https://vendor.example/a", "tags": ["Vendor Advisory"]}]}
-info = cve_sync.parse_nvd_cve(cve_obj)
+info = nvd.parse_nvd_cve(cve_obj)
 assert [r["url"] for r in info["references"]] == ["https://www.exploit-db.com/exploits/1", "https://vendor.example/a"]
-assert cve_sync._parse_nvd({"vulnerabilities": [{"cve": cve_obj}]})["references"] == info["references"]
-assert cve_sync.parse_nvd_cve({"id": "CVE-X"})["references"] == []
+assert nvd._parse_nvd({"vulnerabilities": [{"cve": cve_obj}]})["references"] == info["references"]
+assert nvd.parse_nvd_cve({"id": "CVE-X"})["references"] == []
 
 # ---------- standard links ----------
 L = refs.std_links("CVE-2021-44228")
@@ -104,8 +104,8 @@ db.add(Cve(id="CVE-2024-0002", description="no refs", severity="LOW", source="ci
 db.add(Cve(id="GHSA-abcd-1234-wxyz", description="g", severity="LOW", source="trivy", raw={"kev": {}}))
 db.flush()
 a = Assessment(server_id=1, cve_ids=["CVE-2024-0001", "CVE-2024-0002", "GHSA-abcd-1234-wxyz"], status="reported", verdict="Vulnerable", turn_count=1,
-               final_report={"verdict": "Vulnerable", "per_cve": [], "risk_summary": "r", "verification_steps": [], "remediation_steps": [],
-                             "rollback_steps": [], "active_verification": []})
+               final_report={"verdict": "Vulnerable", "per_cve": [], "risk_summary": "r", "remediation_steps": [],
+                             })
 db.add(a)
 db.commit()
 aid = a.id
@@ -138,26 +138,20 @@ jr = {r["cve_id"]: r["links"] for r in j["references"]}
 assert [x["url"] for x in jr["CVE-2024-0001"]] == u1 and jr["CVE-2024-0001"][2]["exploit"] is True and "Unverified external PoC" in j["references_note"]
 assert set(jr["CVE-2024-0001"][0]) == {"url", "label", "tags", "kind", "exploit"}
 
-# ---------- lookup/save stores references from NVD ----------
+# ---------- nvd.upsert stores references from NVD ----------
 import httpx  # noqa: E402
 
-from app import nvd_lookup  # noqa: E402
-
-cve_sync.nvd_wait = lambda: None
+nvd.nvd_wait = lambda: None
 NEW = {"id": "CVE-2026-123007", "published": "2026-03-02T00:00:00.000", "descriptions": [{"lang": "en", "value": "new"}],
        "metrics": {"cvssMetricV31": [{"cvssData": {"baseScore": 9.8, "baseSeverity": "CRITICAL"}}]}, "configurations": [],
        "references": [{"url": "https://github.com/x/poc", "tags": []}, {"url": XSS, "tags": ["Exploit"]}, {"url": "https://vendor.example/p", "tags": ["Patch"]}]}
 httpx.get = lambda url, params=None, headers=None, timeout=None: httpx.Response(
     200, json={"totalResults": 1, "resultsPerPage": 1, "vulnerabilities": [{"cve": NEW}]}, request=httpx.Request("GET", url))
 assert c.get("/api/cves/lookup", params={"q": "CVE-2026-123007"}).status_code == 200
-assert c.post("/api/cves/lookup/save", json={"cve_ids": ["CVE-2026-123007"]}).status_code == 200
-db = SessionLocal()
-stored = db.get(Cve, "CVE-2026-123007").raw["nvd"]["references"]
-db.close()
+with SessionLocal() as db:
+    nvd.upsert(db, ["CVE-2026-123007"])
+    stored = db.get(Cve, "CVE-2026-123007").raw["nvd"]["references"]
 assert [r["url"] for r in stored] == ["https://github.com/x/poc", "https://vendor.example/p"]  # exploit-like (untagged GitHub) ranks before the Patch link: refs._rank
 assert XSS not in str(stored) and len(stored) == 2
-
-# ---------- enrich_nvd stores references too ----------
-importlib_src = open(os.path.join(os.path.dirname(__file__), "..", "app", "cve_sync.py"), encoding="utf-8").read()
-assert importlib_src.count('"references": info["references"]') == 1 and 'refs.extract(cve)' in importlib_src
 print("ok: refs checks passed")
+

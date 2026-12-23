@@ -13,10 +13,10 @@ from . import refs
 from .config import settings
 from .models import Assessment, Cve, Finding, ServerFact
 
-MAX_OUTPUT = 4000  # chars of user-pasted output kept per step
+MAX_OUTPUT = 4000  # chars of output kept per step
 MAX_DESC = 1500
-LAB_WARNING = "MANUAL / LAB ONLY: suggestions for a human to run in an isolated lab. Do NOT run on production. VulnLoop did not execute these."
-REF_WARNING = "Reference only: VulnLoop did not download or run anything from these links. Unverified external PoC - inspect the source code manually before running anything in an isolated lab."
+REF_WARNING = "Reference only: VulnLoop did not download or run anything from these links. Unverified external PoC - inspect the source code manually before running it."
+LIVE_WARNING = "REAL ATTACK: VulnLoop really executed these commands on the target. State changed and there is no rollback."
 SHARE_WARNING = "Contains output you pasted from your servers and AI-generated text. Review and redact before sharing."
 
 
@@ -72,16 +72,8 @@ def build(db: Session, a: Assessment) -> dict:
     report = None
     if a.final_report:
         r = a.final_report
-        report = {
-            "verdict": r.get("verdict"), "per_cve": r.get("per_cve") or [], "risk_summary": r.get("risk_summary"),
-            "verification_steps": r.get("verification_steps") or [], "remediation_steps": r.get("remediation_steps") or [],
-            "rollback_steps": r.get("rollback_steps") or [],
-            "active_verification": {
-                "label": "MANUAL / LAB ONLY", "warning": LAB_WARNING,
-                "items": [{k: v.get(k) for k in ("cve_id", "tool", "purpose", "command", "note")}
-                          for v in (r.get("active_verification") or []) if isinstance(v, dict)],
-            },
-        }
+        report = {"verdict": r.get("verdict"), "per_cve": r.get("per_cve") or [], "risk_summary": r.get("risk_summary"),
+                  "remediation_steps": r.get("remediation_steps") or []}
     references = [  # re-validated http(s)-only links; reference only, never fetched
         {"cve_id": r["cve_id"], "links": [{"url": x["url"], "label": x["label"], "tags": x["tags"], "kind": x["kind"], "exploit": x["exploit"]}
                                           for x in r["links"]]}
@@ -97,16 +89,53 @@ def build(db: Session, a: Assessment) -> dict:
             "screenshot_file": st.user_image_path, "extracted_facts": [{"key": f["key"], "value": f["value"]} for f in st.extracted_facts or []],
             "created_at": _iso(st.created_at),
         })
+
+
+
+    live = None
+    if a.live_status:  # only present once ENABLE_LIVE_EXEC really ran on this assessment
+        lr = a.live_report or {}
+        live_steps = []
+        for st in a.live_steps:
+            out, cut = _trunc(st.output)
+            live_steps.append({
+                "step": st.step_no, "status": st.status, "reasoning": st.reasoning,
+                "command": ({k: st.command.get(k) for k in ("cve_id", "technique", "purpose", "command", "timeout_s")} if st.command else None),
+                "command_blocked": st.command_blocked, "exit_code": st.exit_code,
+                "output": out, "output_truncated_chars": cut,
+                "observations": [{k: o.get(k) for k in ("cve_id", "technique", "evidence", "success", "note")}
+                                 for o in (st.observations or []) if isinstance(o, dict)],
+                "loot": [{k: x.get(k) for k in ("key", "value")} for x in (st.loot or []) if isinstance(x, dict)],
+                "created_at": _iso(st.created_at),
+            })
+        live = {
+            "status": a.live_status, "rounds": len(live_steps), "max_rounds": settings.live_max_rounds,
+            "warning": LIVE_WARNING,
+            "report": {
+                "summary": lr.get("summary"), "risk": lr.get("risk"), "foothold": lr.get("foothold"),
+                "privilege": lr.get("privilege"),
+                "per_cve": [{k: x.get(k) for k in ("cve_id", "status", "note")}
+                            for x in (lr.get("per_cve") or []) if isinstance(x, dict)],
+                "exploited": [{k: x.get(k) for k in ("cve_id", "technique", "command", "evidence", "impact")}
+                              for x in (lr.get("exploited") or []) if isinstance(x, dict)],
+                "extra_findings": [{k: x.get(k) for k in ("title", "severity", "detail", "evidence")}
+                                   for x in (lr.get("extra_findings") or []) if isinstance(x, dict)],
+                "loot": [x for x in (lr.get("loot") or []) if isinstance(x, str)],
+                "next_steps": [x for x in (lr.get("next_steps") or []) if isinstance(x, str)],
+            } if a.live_report else None,
+            "steps": live_steps,
+        }
     return {
         "assessment": {
             "id": a.id, "status": "finished" if a.status == "reported" else "running", "verdict": a.verdict,
+            "auto": bool(a.auto),
             "rounds": a.turn_count, "max_rounds": settings.max_turns, "created_at": _iso(a.created_at),
             "finished_at": _iso(a.finished_at), "exported_at": _iso(datetime.now(timezone.utc)),
             "note": None if a.final_report else "Assessment still running: no final report yet.",
             "warning": SHARE_WARNING,
         },
         "server": server, "cves": cves, "findings": findings, "final_report": report, "references": references,
-        "references_note": REF_WARNING, "server_facts": facts, "steps": steps,
+        "references_note": REF_WARNING, "server_facts": facts, "steps": steps, "live": live,
     }
 
 
@@ -138,6 +167,7 @@ def _table(headers: list[str], rows: list[list]) -> str:
 
 def _numbered(items: list) -> str:
     return "\n".join(f"{i}. {_txt(x)}" for i, x in enumerate(items, 1)) or "_none_"
+
 
 
 def to_markdown(d: dict) -> str:
@@ -178,26 +208,59 @@ def to_markdown(d: dict) -> str:
         o += [f"**Verdict: {r['verdict']}**", ""]
         if r["per_cve"]:
             o += [_table(["CVE", "Verdict", "Note"], [[p.get("cve_id"), p.get("verdict"), p.get("note")] for p in r["per_cve"]]), ""]
-        o += ["### Risk summary", "", _fence(r["risk_summary"] or "", "text"), "",
-              "### Verification", "", _numbered(r["verification_steps"]), "",
-              "### Remediation", "", _numbered(r["remediation_steps"]), "",
-              "### Rollback", "", _numbered(r["rollback_steps"]), ""]
-        av = r["active_verification"]
-        o += ["### ACTIVE VERIFICATION (MANUAL / LAB ONLY)", "", f"> **{av['warning']}**", ""]
-        if not av["items"]:
-            o.append("_none_")
-        for i, v in enumerate(av["items"], 1):
-            o += [f"{i}. {_txt(v.get('cve_id'))} [{_txt(v.get('tool'))}] {_txt(v.get('purpose'))}", "", _fence(v.get("command") or "", "sh")]
-            if v.get("note"):
-                o += ["", f"   _{_txt(v['note'])}_"]
-            o.append("")
+        o += ["### Risk summary", "", _fence(r["risk_summary"] or "", "text"), "", "### Remediation", "", _numbered(r["remediation_steps"]), ""]
+
+
+
+    lv = d.get("live")
+    if lv:
+        o += ["", "## Live attack (real commands)", "", f"> **{lv['warning']}**", "",
+              f"**{_txt(lv['status'])}** - {lv['rounds']}/{lv['max_rounds']} rounds executed", ""]
+        lr = lv["report"]
+        if lr:
+            o += [f"**Risk: {_txt(lr['risk'])}**", "", _fence(lr["summary"] or "", "text"), ""]
+            if lr.get("per_cve"):
+                o += [_table(["CVE", "Status", "Note"], [[x.get("cve_id"), x.get("status"), x.get("note")] for x in lr["per_cve"]]), ""]
+            if lr["exploited"]:
+                o += [_table(["CVE", "Technique", "Command", "Evidence", "Impact"],
+                             [[x.get("cve_id"), x.get("technique"), x.get("command"), x.get("evidence"), x.get("impact")]
+                              for x in lr["exploited"]]), ""]
+            if lr.get("extra_findings"):
+                o += ["### Other findings (not CVE)", "",
+                      _table(["Severity", "Finding", "Detail", "Evidence"],
+                             [[x.get("severity"), x.get("title"), x.get("detail"), x.get("evidence")]
+                              for x in lr["extra_findings"]]), ""]
+            if lr["foothold"]:
+                o += [f"**Foothold:** {_txt(lr['foothold'])}", ""]
+            if lr["privilege"]:
+                o += [f"**Privilege:** {_txt(lr['privilege'])}", ""]
+            if lr["loot"]:
+                o += ["### Loot", "", _numbered(lr["loot"]), ""]
+            if lr["next_steps"]:
+                o += ["### Live next steps", "", _numbered(lr["next_steps"]), ""]
+        else:
+            o += ["_Live run still running: no report yet._", ""]
+        for st in lv["steps"]:
+            o += [f"### Live round {st['step']} - {st['status']}", "", _fence(st["reasoning"] or "", "text"), ""]
+            if st["command"]:
+                o += [f"**Executed** - {_txt(st['command']['technique'])}: {_txt(st['command']['purpose'])}", "",
+                      _fence(st["command"]["command"] or "", "sh"), ""]
+            elif st["command_blocked"]:
+                o += ["_Command was blocked by the live guardrail (nothing ran)._", ""]
+            if st["output"]:
+                o += ["**Real output**", "", _fence(st["output"], "text"), ""]
+            if st["observations"]:
+                o += ["Observations: " + "; ".join(
+                    _txt(f"{o_.get('cve_id')} {o_.get('technique')}: {o_.get('evidence')}".strip()) for o_ in st["observations"]), ""]
+            if st["loot"]:
+                o += ["Loot: " + ", ".join(_txt(f"{x.get('key')}={x.get('value')}") for x in st["loot"]), ""]
 
     o += ["", "## References & PoC Links (reference only)", "", f"> {d['references_note']}", ""]
     for r in d["references"]:
         o.append(f"### {_txt(r['cve_id'])}")
         for x in r["links"]:
             tags = f" [{', '.join(_txt(t) for t in x['tags'])}]" if x["tags"] else ""
-            flag = " - **EXPLOIT / PoC: unverified, inspect manually, lab only**" if x["exploit"] else ""
+            flag = " - **EXPLOIT / PoC: unverified, inspect manually**" if x["exploit"] else ""
             o.append(f"- {_txt(x['label'] or x['url'])}{tags}{flag}")
             o += ["", _fence(x["url"], "text"), ""]  # plain code block, not a clickable link: a report must not become a one-click launcher
     if not d["references"]:

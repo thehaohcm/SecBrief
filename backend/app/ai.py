@@ -25,12 +25,13 @@ def _extract_json(text: str) -> dict:
     return json.loads(text[start : end + 1])
 
 
-def _complete(messages: list[dict]) -> str:
+def _complete(messages: list[dict], model: str | None = None, temperature: float = 0.2) -> str:
     global _json_mode
-    if not settings.ai_api_key or not settings.ai_model_id:
+    model = model or settings.ai_model_id
+    if not settings.ai_api_key or not model:
         raise AIError("AI_API_KEY / AI_MODEL_ID not set in .env")
     client = OpenAI(base_url=settings.ai_base_url, api_key=settings.ai_api_key, timeout=180, max_retries=1)
-    kw = dict(model=settings.ai_model_id, messages=messages, temperature=0.2)
+    kw = dict(model=model, messages=messages, temperature=temperature)
     try:
         try:
             if _json_mode:
@@ -50,12 +51,12 @@ def _complete(messages: list[dict]) -> str:
     return content
 
 
-def call_json(messages: list[dict], build) -> tuple[object, str]:
+def call_json(messages: list[dict], build, model: str | None = None, temperature: float = 0.2) -> tuple[object, str]:
     """Generic structured call: `build(parsed_json)` validates/converts and raises ValueError to reject the reply.
-    One corrective retry feeds the rejection reason back to the model. Used by the lab-repro generator."""
+    One corrective retry feeds the rejection reason back to the model. Used by the live mode."""
     msgs = list(messages)
     for attempt in (1, 2):
-        raw = _complete(msgs)
+        raw = _complete(msgs, model, temperature)
         try:
             return build(_extract_json(raw)), raw
         except (ValueError, ValidationError) as e:
@@ -69,11 +70,11 @@ def call_json(messages: list[dict], build) -> tuple[object, str]:
     raise AssertionError("unreachable")
 
 
-def call(messages: list[dict]) -> tuple[AIResponse, str]:
+def call(messages: list[dict], model: str | None = None, temperature: float = 0.2) -> tuple[AIResponse, str]:
     """Return (validated response, raw text). One automatic retry on malformed/invalid JSON."""
     msgs = list(messages)
     for attempt in (1, 2):
-        raw = _complete(msgs)
+        raw = _complete(msgs, model, temperature)
         try:
             return AIResponse.model_validate(_extract_json(raw)), raw
         except (ValueError, ValidationError) as e:  # JSONDecodeError and pydantic ValidationError are ValueErrors

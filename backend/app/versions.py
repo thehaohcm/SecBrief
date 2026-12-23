@@ -99,12 +99,6 @@ def norm_product(p: str | None) -> str:
     return re.sub(r"[\s._/+-]+", "_", (p or "").lower()).strip("_")
 
 
-def accept_exact(products):
-    """Predicate accepting only these CPE product names (used when we know the exact CPE, e.g. nginx -> nginx_open_source)."""
-    s = {norm_product(p) for p in products}
-    return lambda p: norm_product(p) in s
-
-
 def accept_name(name: str):
     """Free-text product: 'tomcat' and 'apache tomcat' both accept CPE product 'tomcat'."""
     n = norm_product(name)
