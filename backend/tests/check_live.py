@@ -378,4 +378,53 @@ try:
     assert "### Other findings (not CVE)" in em and "docker.sock exposed" in em
 finally:
     nvd.lookup, nvd.upsert = real_lookup, real_upsert
+
+# ================= gateway quirks: an EMPTY `content` must not kill the round =================
+from types import SimpleNamespace  # noqa: E402
+
+import app.ai as ai_mod  # noqa: E402
+
+
+def _resp(content=None, reasoning=None, finish="stop"):
+    msg = SimpleNamespace(content=content, reasoning_content=reasoning)
+    return SimpleNamespace(choices=[SimpleNamespace(message=msg, finish_reason=finish)])
+
+
+class _Comp:
+    def __init__(self, replies):
+        self.replies, self.calls = list(replies), []
+
+    def create(self, **kw):
+        self.calls.append(kw)
+        r = self.replies.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+real_openai, real_json, real_key, real_model = ai_mod.OpenAI, ai_mod._json_mode, settings.ai_api_key, settings.ai_model_id
+try:
+    settings.ai_api_key, settings.ai_model_id = "k", "m"
+    # (a) json_object forced -> EMPTY content; the retry without response_format returns the JSON -> no crash
+    comp = _Comp([_resp(content=""), _resp(content='{"status":"attack"}')])
+    ai_mod.OpenAI = lambda **kw: SimpleNamespace(chat=SimpleNamespace(completions=comp))
+    ai_mod._json_mode = True
+    assert ai_mod._complete([{"role": "user", "content": "x"}]) == '{"status":"attack"}'
+    assert len(comp.calls) == 2 and "response_format" in comp.calls[0] and "response_format" not in comp.calls[1]
+    assert ai_mod._json_mode is False, "json_object answered empty once: stop forcing it"
+    # (b) reasoning models: content null, the JSON is in reasoning_content
+    comp = _Comp([_resp(content=None, reasoning='{"status":"done"}')])
+    ai_mod.OpenAI = lambda **kw: SimpleNamespace(chat=SimpleNamespace(completions=comp))
+    assert ai_mod._complete([{"role": "user", "content": "x"}]) == '{"status":"done"}'
+    # (c) truly empty -> clear AIError with model + finish_reason (why it happened)
+    comp = _Comp([_resp(content="", finish="length"), _resp(content="", finish="length")])
+    ai_mod.OpenAI = lambda **kw: SimpleNamespace(chat=SimpleNamespace(completions=comp))
+    try:
+        ai_mod._complete([{"role": "user", "content": "x"}])
+        raise AssertionError("an empty reply was accepted")
+    except ai_mod.AIError as e:
+        assert "empty reply" in str(e) and "model=m" in str(e) and "finish_reason=length" in str(e), e
+finally:
+    ai_mod.OpenAI, ai_mod._json_mode = real_openai, real_json
+    settings.ai_api_key, settings.ai_model_id = real_key, real_model
 print("ok: live mode checks passed")

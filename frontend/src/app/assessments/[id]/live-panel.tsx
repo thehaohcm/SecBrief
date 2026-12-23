@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Crosshair, Loader2, RotateCcw, Skull, Square, Target } from "lucide-react";
+import { Crosshair, Loader2, Play, RotateCcw, Skull, Square, Target } from "lucide-react";
 import { api, errMsg, guard, type ConnType, type Live } from "@/lib/api";
 import { CommandBox } from "./parts";
 
@@ -127,6 +127,12 @@ export function LivePanel({ aid, serverName, connectionType, onFinished }: {
     } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); onFinished?.(); }
   }
 
+  // One round only: the human decides when the next command runs (same endpoint the auto loop uses).
+  async function oneRound() {
+    setBusy(true); setErr("");
+    try { setData(await step(false)); } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); onFinished?.(); }
+  }
+
   async function start() {
     if (data?.status === "done" && !confirm("A finished live run is stored. Start a new one (it is wiped first)?")) return;
     if (!confirm(`REAL ATTACK on ${serverName}.\n\nVulnLoop will execute real exploit commands on the target (SSH / Docker).\nState WILL change and there is NO rollback. Continue?`)) return;
@@ -153,8 +159,13 @@ export function LivePanel({ aid, serverName, connectionType, onFinished }: {
         <div className="flex-1" />
         <div className="no-print flex flex-wrap items-center gap-2">
           {!manual && (running || !data?.status) && (
-            <button className="btn bg-red-600 hover:bg-red-500" disabled={busy} onClick={start} title="Really attack the target with the selected CVEs">
+            <button className="btn bg-red-600 hover:bg-red-500" disabled={busy} onClick={start} title="Really attack the target: runs rounds automatically until done or Stop">
               {busy && !stop.current ? <Loader2 size={14} className="animate-spin" /> : <Crosshair size={14} />} {busy ? "Attacking..." : "Attack for real"}
+            </button>
+          )}
+          {!manual && (running || !data?.status) && (
+            <button className="btn-ghost" disabled={busy} onClick={oneRound} title="Run exactly ONE live round (press again for the next one)">
+              <Play size={13} /> Next round
             </button>
           )}
           {!manual && data?.status === "done" && (
@@ -187,6 +198,9 @@ export function LivePanel({ aid, serverName, connectionType, onFinished }: {
       {manual && <p className="text-xs text-yellow-400">This server is in manual mode: live mode needs SSH or local Docker execution.</p>}
       {busy && <p className="flex items-center gap-2 text-sm text-red-300"><Loader2 size={14} className="animate-spin" /> Attacking {serverName}... round {(data?.turns ?? 0) + 1}/{data?.max_rounds ?? "?"}</p>}
       {err && <p className="whitespace-pre-wrap text-sm text-red-400">{err}</p>}
+      {data && steps.length === 0 && !busy && !err && (
+        <p className="text-xs text-zinc-500">No round yet — press <b>Attack for real</b> (runs rounds automatically) or <b>Next round</b> (one round per click). Every round shows the command, its real output and the AI reasoning below.</p>
+      )}
       {steps.map((s) => (
         <div key={s.id} className="space-y-2 border-t border-zinc-800 pt-2">
           <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">

@@ -25,6 +25,21 @@ def _extract_json(text: str) -> dict:
     return json.loads(text[start : end + 1])
 
 
+def _message_text(msg) -> str:
+    """Text of one choice message. Some models/gateways (reasoning models, local servers) leave `content` empty and
+    put the answer in `reasoning_content`/`reasoning`, or return content as a list of parts."""
+    for field in ("content", "reasoning_content", "reasoning"):
+        v = getattr(msg, field, None)
+        if isinstance(v, str) and v.strip():
+            return v
+        if isinstance(v, list):  # content parts
+            parts = [p.get("text") if isinstance(p, dict) else getattr(p, "text", None) for p in v]
+            joined = "".join(x for x in parts if isinstance(x, str))
+            if joined.strip():
+                return joined
+    return ""
+
+
 def _complete(messages: list[dict], model: str | None = None, temperature: float = 0.2) -> str:
     global _json_mode
     model = model or settings.ai_model_id
@@ -32,23 +47,32 @@ def _complete(messages: list[dict], model: str | None = None, temperature: float
         raise AIError("AI_API_KEY / AI_MODEL_ID not set in .env")
     client = OpenAI(base_url=settings.ai_base_url, api_key=settings.ai_api_key, timeout=180, max_retries=1)
     kw = dict(model=model, messages=messages, temperature=temperature)
-    try:
+
+    def ask(json_mode: bool):
         try:
-            if _json_mode:
-                resp = client.chat.completions.create(**kw, response_format={"type": "json_object"})
-            else:
-                resp = client.chat.completions.create(**kw)
-        except BadRequestError:
-            if not _json_mode:
-                raise
-            resp = client.chat.completions.create(**kw)  # gateway/model rejected json_object: parse from text
+            extra = {"response_format": {"type": "json_object"}} if json_mode else {}
+            return client.chat.completions.create(**kw, **extra)
+        except BadRequestError as e:  # gateway/model rejected json_object: retry without it (see caller)
+            if not json_mode:
+                raise AIError(f"AI request failed: {e}") from e
+            return None
+        except OpenAIError as e:
+            raise AIError(f"AI request failed: {e}") from e
+
+    resp = None
+    # 2nd attempt drops response_format: some gateways/models answer an EMPTY content when json_object is forced
+    for json_mode in ([True, False] if _json_mode else [False, False]):
+        resp = ask(json_mode)
+        if resp is None:  # BadRequestError on json_object: remember it and ask again without it
             _json_mode = False
-    except OpenAIError as e:
-        raise AIError(f"AI request failed: {e}") from e
-    content = resp.choices[0].message.content if resp.choices else None
-    if not content:
-        raise AIError("AI returned an empty reply")
-    return content
+            json_mode, resp = False, ask(False)
+        content = _message_text(resp.choices[0].message) if resp and resp.choices else ""
+        if content.strip():
+            if _json_mode and not json_mode:
+                _json_mode = False  # json_object produced an empty reply earlier: stop using it
+            return content
+    finish = resp.choices[0].finish_reason if resp and resp.choices else "no choices"
+    raise AIError(f"AI returned an empty reply (model={model}, finish_reason={finish}, base_url={settings.ai_base_url})")
 
 
 def call_json(messages: list[dict], build, model: str | None = None, temperature: float = 0.2) -> tuple[object, str]:
